@@ -4,8 +4,8 @@ Source of truth for the build: `CYBERSENTINEL_SPEC_v2.md` (supersedes `CYBERSENT
 Update this file after EVERY completed task. Any new agent: read the v2 spec, then this file, then continue from "Next up".
 
 ## Current status
-- Phase: 4 complete (exit met with the real model, see limits below). Phase 2 real-GitHub check DEFERRED by the owner (2026-12-03). Phase 5 not started.
-- Tier: 1 (do not start Tier 2/3 until Tier 1 Definition of Done, spec §22)
+- Phase: 0–4 complete; Phase 6 built; Phase 5 TOOLING built but the evaluation is NOT run. Tier 2 built. Real-GitHub check still open. See HANDOFF.md.
+- Tier: 1 not done (needs the evaluation, spec §22). Tier 2 built early at the owner's request. Tier 3: only MITRE tags and a log collector.
 - Last updated by: Claude Code
 - Last updated at: 2026-12-03
 - App runnable on main: yes (`npm run db:up && npm run dev`)
@@ -100,19 +100,26 @@ Single runs on two dev scenarios. These are observations, NOT evaluation results
 - Not tested with the real model: prompt injection, d02/d04/d05, PDF runbooks.
 
 ## Phase 5 — Evaluation
-- [ ] Conditions B0, B1, A1 (A2 = production)
-- [ ] Auto-judge (different model) + human label sampler + kappa
-- [ ] Prompt-injection suite (≥ 20 payloads)
+- [x] Conditions B0, B1, A1 (A2 = production)
+- [x] Auto-judge (different model) + human label sampler + kappa
+- [x] Prompt-injection suite (24 payloads; written, NOT run against the model)
 - [ ] Tag `eval-freeze`
 - [ ] ≥ 8 test scenarios written after freeze (author recorded); public slice converted (licence verified)
 - [ ] Run all conditions × splits × 3 runs; human labels; SUMMARY.md generated
 - [ ] Threats-to-validity note
 
 ## Phase 6 — Response, Reports, Hardening, Docs
-- [ ] Actions tab: approve/reject + comment + simulation log
-- [ ] Markdown report (verified + rejected findings, risk & confidence breakdowns, model IDs)
-- [ ] Hardening (Zod everywhere, rate limits, helmet, upload magic-byte checks, UI states)
-- [ ] README (< 15 min setup), Mermaid diagrams, screenshots, demo script
+- [x] Actions tab: approve/reject + comment + simulation log
+- [x] Markdown report (verified + rejected findings, risk & confidence breakdowns, model IDs)
+- [x] Hardening (Zod everywhere, rate limits, helmet, upload magic-byte checks, UI states)
+- [x] README (< 15 min setup), Mermaid diagrams, screenshots, demo script
+
+### Final build (2026-12-03)
+- 139 tests; lint and build clean. Test files run one at a time (parallel runs timed out on one database).
+- 10 dev scenarios, rules R001–R012: precision 91.3 %, recall 98.8 %, FPR 3.5 %; pairwise F1 99.8 %, mean ARI 0.667, stage coverage 92.9 %, band accuracy 100 %, 4 incidents with no attack. Same-author data: optimistic.
+- Evaluation tooling smoke-tested with the real model (B0, B1, judge, sheet, summary; one A2 run). Injection suite exercised only with the scripted model.
+- NOT verified on final code: a real-model A2 run (stopped by low memory) and a clean install from the zip.
+- "< 15 minutes setup" and "demo 3 times in a row" have NOT been checked by a person.
 
 ## Acceptance checklist (spec §18)
 - [ ] All items ticked
@@ -166,7 +173,4 @@ Single runs on two dev scenarios. These are observations, NOT evaluation results
 - GROQ_API_KEY is set in .env. The account allows 8,000 tokens/minute; .env still says GROQ_TPM_LIMIT=6000 (slower than needed).
 
 ## Next up
-1. Owner: create an account at http://localhost:5173, run a scenario and review an investigation by hand.
-2. Decide before Phase 5: Groq plan or fewer runs (free limit is about 10–18 investigations a day).
-3. Phase 5: baselines B0/B1/A1, judge, injection suite, freeze, test scenarios (ideally by a second person).
-4. Owner: one real GitHub webhook delivery (deferred from Phase 2).
+Follow HANDOFF.md: manual testing (section 3), then freeze, test scenarios and the evaluation (section 4).

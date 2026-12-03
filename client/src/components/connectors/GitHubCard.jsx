@@ -7,11 +7,16 @@ import { Button, Card, ErrorNote, inputClass } from '../ui.jsx';
 export default function GitHubCard({ connectors, isAdmin }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
+  const [type, setType] = useState('github');
+  const [mapping, setMapping] = useState(
+    '{"timestamp": "time", "action": "event", "actor.username": "user", "network.srcIp": "ip"}',
+  );
+  const [mappingError, setMappingError] = useState(null);
   const [created, setCreated] = useState(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['connectors'] });
 
   const create = useMutation({
-    mutationFn: () => api('/connectors', { method: 'POST', body: { type: 'github', name } }),
+    mutationFn: (body) => api('/connectors', { method: 'POST', body }),
     onSuccess: (data) => {
       setCreated(data);
       setName('');
@@ -24,7 +29,7 @@ export default function GitHubCard({ connectors, isAdmin }) {
   });
 
   return (
-    <Card title="GitHub webhooks">
+    <Card title="Webhooks">
       {connectors.length === 0 && <p className="text-sm text-slate-500">No connectors yet.</p>}
       <ul className="space-y-3">
         {connectors.map((c) => (
@@ -46,7 +51,7 @@ export default function GitHubCard({ connectors, isAdmin }) {
             {isAdmin && (
               <div className="mt-2 flex gap-2">
                 <Button
-                  disabled={c.status !== 'active'}
+                  disabled={c.status !== 'active' || c.type !== 'github'}
                   onClick={() =>
                     action.mutate({ path: `/connectors/${c.id}/test`, method: 'POST' })
                   }
@@ -93,12 +98,27 @@ export default function GitHubCard({ connectors, isAdmin }) {
 
       {isAdmin ? (
         <form
-          className="mt-3 flex gap-2"
+          className="mt-3 flex flex-wrap gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            create.mutate();
+            setMappingError(null);
+            if (type === 'github') return create.mutate({ type, name });
+            try {
+              create.mutate({ type, name, mapping: JSON.parse(mapping) });
+            } catch {
+              setMappingError(new Error('The mapping is not valid JSON'));
+            }
           }}
         >
+          <select
+            aria-label="Connector type"
+            className={inputClass}
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+          >
+            <option value="github">GitHub</option>
+            <option value="webhook">Generic</option>
+          </select>
           <input
             aria-label="Connector name"
             className={`${inputClass} flex-1`}
@@ -111,11 +131,20 @@ export default function GitHubCard({ connectors, isAdmin }) {
           <Button type="submit" variant="primary" disabled={create.isPending}>
             Add connector
           </Button>
+          {type === 'webhook' && (
+            <textarea
+              aria-label="Field mapping"
+              className={`${inputClass} w-full font-mono text-xs`}
+              rows={3}
+              value={mapping}
+              onChange={(e) => setMapping(e.target.value)}
+            />
+          )}
         </form>
       ) : (
         <p className="mt-3 text-sm text-slate-500">Only an admin can add connectors.</p>
       )}
-      <ErrorNote error={create.error} />
+      <ErrorNote error={mappingError ?? create.error} />
 
       <details className="mt-3 text-sm text-slate-400">
         <summary className="cursor-pointer">Setup instructions</summary>

@@ -13,7 +13,7 @@ export function SeverityBadge({ severity }) {
 export function Card({ title, aside, children }) {
   return (
     <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">{title}</h2>
         {aside}
       </div>

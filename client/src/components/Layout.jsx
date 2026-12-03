@@ -5,9 +5,12 @@ import { api } from '../lib/api.js';
 import { Button } from './ui.jsx';
 
 const links = [
+  ['/overview', 'Overview'],
   ['/live', 'Live Events'],
   ['/connectors', 'Connectors'],
   ['/incidents', 'Incidents'],
+  ['/response', 'Response'],
+  ['/reports', 'Reports'],
 ];
 
 export default function Layout() {
@@ -32,7 +35,7 @@ export default function Layout() {
     <div className="min-h-screen">
       <header className="flex flex-wrap items-center gap-6 border-b border-slate-800 px-6 py-3">
         <span className="font-semibold tracking-tight text-cyan-400">CyberSentinel</span>
-        <nav className="flex gap-1">
+        <nav className="flex flex-wrap gap-1">
           {links.map(([to, label]) => (
             <NavLink
               key={to}

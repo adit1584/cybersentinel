@@ -1,17 +1,23 @@
 # CyberSentinel
 
-Agentic, evidence-grounded security monitoring and investigation system.
-Spec: `CYBERSENTINEL_SPEC_v2.md` · Status: `progress.md`
+An agentic, evidence-grounded security monitoring and investigation system. It collects security
+events, detects suspicious activity with fixed rules, groups it into incidents, and has AI agents
+investigate each one. Every claim is checked against stored evidence, and response actions need a
+person's approval and are only simulated.
 
-**Built so far:** event ingestion (GitHub webhooks, synthetic stream, CSV/JSON upload), rules
-R001–R008, incidents with an attack graph and risk score, runbook search, and the AI investigation
-workflow, tried against a real model on two scenarios. **Not built yet:** approving actions,
-reports, the model evaluation. Treat AI findings and proposed actions as suggestions to check: the
-checking agent is itself a model and has passed a false claim before.
+**Research question:** does a coordinated, evidence-grounded agent workflow with deterministic
+detection and verification give more accurate and traceable investigations than a single LLM with the
+same data? **Not answered yet** — see `HANDOFF.md`.
+
+| Read | For |
+|---|---|
+| `HANDOFF.md` | What is left to do and how to test it |
+| `progress.md` | History, measured results, departures from the spec |
+| `CYBERSENTINEL_SPEC_v2.md` | The specification |
 
 ## Run locally
 
-Needs Node 24+ and Docker (running).
+Needs Node 24+, Docker (running) and git. Developed on Windows 11.
 
 ```sh
 npm install
@@ -20,41 +26,84 @@ npm run db:up    # local MongoDB with vector search
 npm run dev      # API on :5000, UI on http://localhost:5173
 ```
 
-The first account you create becomes the admin. After that only an admin can add accounts.
+The first account becomes the admin. After that only an admin can add users.
 
-## Turn on AI investigation
+### AI investigation
 
-1. Create an API key at https://console.groq.com.
-2. Put it in `.env` as `GROQ_API_KEY=...` (never commit it, never paste it into chat).
-3. Restart `npm run dev`.
+Put a Groq API key in `.env` as `GROQ_API_KEY=...` and restart. Incident event data is sent to Groq.
+Default model `openai/gpt-oss-120b`; on the free plan one investigation takes 3–5 minutes and about
+11,000–19,000 of the 200,000 daily tokens. Eligible incidents are investigated automatically
+(`AUTO_INVESTIGATE=false` turns that off). Without a key everything else still works.
 
-Defaults: `openai/gpt-oss-120b`, and the free-plan limits (30 requests and 8,000 tokens a minute,
-200,000 tokens a day). Because of the per-minute limit, one investigation can take a few minutes.
-Eligible incidents are investigated automatically after 20 quiet seconds
-(`AUTO_INVESTIGATE=false` turns that off). Incident event data is sent to Groq.
+Runbook search runs locally; the first start downloads a ~23 MB embedding model into `.models/`.
 
-Runbook search runs locally. On first start the server downloads a ~23 MB embedding model from
-huggingface.co into `.models/`.
+Treat findings and proposed actions as suggestions to check: the checking agent is itself a model and
+has passed a false claim before.
 
-## Try it
+## Screenshots
 
-1. **Connectors → Synthetic stream:** pick "Compromised admin account", press Start, then open
-   **Live Events**.
-2. **Connectors → GitHub webhooks:** add a connector, copy the secret, then send a signed sample:
-   ```sh
-   node scripts/send-github-test-webhook.js --url http://localhost:5000/api/webhooks/github/<id> --secret <secret> --event member
-   ```
-   Events: `member`, `deploy_key`, `push`, `public`.
-3. **Incidents:** open one to see its graph, risk breakdown and, with a key, the findings and agent trace.
-4. **Real GitHub deliveries** need a public address, for example
-   `cloudflared tunnel --url http://localhost:5000`. Use the tunnel address plus the connector path
-   as the webhook URL, content type `application/json`, and the connector secret. Registration is
-   closed once an admin exists, so create your account before opening a tunnel.
+![Overview](docs/screenshots/overview.png)
+![Live events](docs/screenshots/live-events.png)
+![Incident](docs/screenshots/incident.png)
+![Connectors](docs/screenshots/connectors.png)
 
-## Check the code
+## Architecture
+
+```mermaid
+flowchart TD
+  S[GitHub · generic webhook · synthetic stream · CSV/JSON upload] --> P[Pipeline: validate, redact, dedupe, enrich]
+  P --> DB[(MongoDB: events, baselines)]
+  DB --> D[Detection: rules R001-R012]
+  D --> C[Correlation: incidents, graph, risk]
+  C --> Q[Job runner]
+  Q --> W[Agent workflow]
+  RB[(Runbooks + vector index)] --> W
+  W --> A[Proposed actions]
+  A --> H{Analyst approves?}
+  H -->|yes| L[Simulation log only]
+  H -->|no| X[Rejected]
+  C --> UI[React dashboard and reports]
+  W --> UI
+```
+
+### Investigation workflow
+
+```mermaid
+flowchart LR
+  M[Master] --> LA[Log analysis]
+  M --> TI[Threat intelligence]
+  LA --> CO[Correlation]
+  TI --> CO
+  CO --> V[Verification]
+  V -->|rejected hypotheses, once| CO
+  V --> R[Risk explanation]
+  R --> RP[Response planning]
+```
+
+The risk **score** is computed by code (`base + (100 − base) × context`); the model only explains it.
+
+## Commands
 
 ```sh
-npm test                    # needs the database running
+npm test                       # needs the database running; see HANDOFF.md, known problem K1
 npm run lint
-npm run eval -- --split dev # detection precision/recall on the dev scenarios
+npm run build
+npm run scenarios:check        # validate scenario files
+npm run eval -- --split dev    # detection and grouping, no model needed
+node scripts/send-github-test-webhook.js --url <connector url> --secret <secret> --event member
+node scripts/cs-collector.js --file app.jsonl --url <generic webhook url> --secret <secret>
+node scripts/make-handoff-zip.js
+```
+
+The model evaluation commands are in `HANDOFF.md` section 4. Events: `member`, `deploy_key`, `push`,
+`public`.
+
+## Layout
+
+```
+client/   React dashboard
+server/   API, pipeline, rules, correlation, agents, reports; tests in server/test
+data/     scenarios (dev; test is yours to write), runbooks, threat indicators
+eval/     evaluation conditions, judge, labelling, injection suite, results
+scripts/  setup, scenario generator, webhook sender, log collector, zip
 ```

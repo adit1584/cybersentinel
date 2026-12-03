@@ -23,10 +23,16 @@ export function ReportView({ reportId }) {
 }
 
 export function DownloadLinks({ reportId }) {
+  const url = `/api/reports/${reportId}/download`;
   return (
-    <a className="text-sm text-cyan-300 underline" href={`/api/reports/${reportId}/download`}>
-      Download Markdown
-    </a>
+    <span className="flex gap-3 text-sm">
+      <a className="text-cyan-300 underline" href={url}>
+        Download Markdown
+      </a>
+      <a className="text-cyan-300 underline" href={`${url}?format=pdf`}>
+        Download PDF
+      </a>
+    </span>
   );
 }
 

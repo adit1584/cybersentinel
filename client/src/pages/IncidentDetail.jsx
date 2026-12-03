@@ -184,6 +184,9 @@ export default function IncidentDetail() {
           {alerts.map((a) => (
             <li key={a.alertId} className="rounded border border-slate-800 px-2 py-1">
               {a.ruleId} {a.ruleName} <span className="text-slate-500">({a.severity})</span>
+              {a.mitre?.length > 0 && (
+                <span className="ml-1 font-mono text-slate-500">{a.mitre.join(' ')}</span>
+              )}
             </li>
           ))}
         </ul>
