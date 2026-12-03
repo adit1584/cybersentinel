@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
+import Connectors from './pages/Connectors.jsx';
+import LiveEvents from './pages/LiveEvents.jsx';
 import Login from './pages/Login.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 
@@ -8,8 +10,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<Layout />}>
-        <Route path="/live" element={<Placeholder title="Live Events" />} />
-        <Route path="/connectors" element={<Placeholder title="Connectors" />} />
+        <Route path="/live" element={<LiveEvents />} />
+        <Route path="/connectors" element={<Connectors />} />
         <Route path="/incidents" element={<Placeholder title="Incidents" />} />
       </Route>
       <Route path="*" element={<Navigate to="/live" replace />} />

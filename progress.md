@@ -4,7 +4,7 @@ Source of truth for the build: `CYBERSENTINEL_SPEC_v2.md` (supersedes `CYBERSENT
 Update this file after EVERY completed task. Any new agent: read the v2 spec, then this file, then continue from "Next up".
 
 ## Current status
-- Phase: 1 complete; Phase 2 in progress
+- Phase: 2 built and tested; ONE exit check open (a real delivery from GitHub). Phase 3 not started.
 - Tier: 1 (do not start Tier 2/3 until Tier 1 Definition of Done, spec §22)
 - Last updated by: Claude Code
 - Last updated at: 2026-12-03
@@ -38,14 +38,26 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - [x] eval/runEval.js skeleton (detection metrics, commit hash in results)
 
 ## Phase 2 — Ingestion + Detection
-- [ ] Auth (httpOnly cookie JWT, roles)
-- [ ] Pipeline: normalize → redact → dedupe → enrich → baselines
-- [ ] GitHub webhook (raw body, per-connector HMAC, delivery-ID dedupe) + test script
-- [ ] Synthetic stream (event-time compression)
-- [ ] CSV/JSON upload
-- [ ] SSE live feed + Live Events page; Connectors page
-- [ ] Detection engine (event-time windows, rehydration, baseline gating) + R001–R008 + tests
-- [ ] Exit: dev-split detection metrics from a real run; 1× == 60× results
+- [x] Auth (httpOnly cookie JWT, roles)
+- [x] Pipeline: normalize → redact → dedupe → enrich → baselines
+- [x] GitHub webhook (raw body, per-connector HMAC, delivery-ID dedupe) + test script
+- [x] Synthetic stream (event-time compression)
+- [x] CSV/JSON upload
+- [x] SSE live feed + Live Events page; Connectors page
+- [x] Detection engine (event-time windows, rehydration, baseline gating) + R001–R008 + tests
+- [x] Exit: dev-split detection metrics from a real run (see below)
+- [x] Exit: replay speed does not change detection (plan equality + batch-size invariance tests)
+- [x] Exit: synthetic events appear live and rules fire (checked in a browser)
+- [ ] Exit: a REAL GitHub webhook appears in the feed (only the signed test script so far; needs the owner's repo and a tunnel)
+
+### Phase 2 measured results (2026-12-03)
+- Dev split, 5 scenarios: precision 88.6 %, recall 95.1 % (39/41), false-positive rate 3.3 %; 6 baseline events flagged.
+  The scenarios and rules have the same author, so treat these as optimistic.
+- Misses: d02 "repo made public" and "branch protection disabled" (rule R009, Tier 2).
+- False positives: planned admin creation, role grant, scheduled key rotation, hotel login, bot token.
+  Baseline flags: first-ever logins from the office IP.
+- Throughput, local: ~1,500 events/s ordinary traffic; ~690–950 events/s during a 2k–20k brute force (target ≥ 200).
+- Tests: 58 passing. Lint and client build clean.
 
 ## Phase 3 — Correlation + Scoring
 - [ ] Correlator (strong/weak keys, 60-min window, 24 h span cap, merge) + kill chain + attack graph
@@ -82,17 +94,34 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 ## Decisions log
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Fixed quadratic cost during floods (8k-event brute force: 134 → 784 events/s) | Found by measurement; regression test added |
 | 2026-12-03 | Adopted spec v2 (tiers, 4-condition eval, verification-before-risk, max-plus risk, approval outside graph, single code paths) | See spec v2 Appendix A |
 
 ## Known deviations from spec
 - Node 24 instead of Node 20 (spec §4): Node 20 is past end-of-life and geoip-lite 2 requires Node 24.
 - Project root is this folder itself, not a `cybersentinel/` subfolder (spec §5).
 - API binds to 127.0.0.1 by default (`HOST`), and the dev database port is bound to localhost only.
+- Spec §8 fixed: detection runs BEFORE the baseline learns the event (the old order made R003 impossible).
+- Spec §7.2 fixed: replay speed changes delivery pacing only, not event timestamps.
+- Baseline learns events whose only alerts are below severity 40; events in actionable alerts are never learned.
+- Registration: open only for the first account (admin); afterwards admin-only. There is no UI yet to add users.
+- Mutating API calls need an `X-CS-Request` header (CSRF guard) in place of the Content-Type check in §19.
+- GitHub event time = receipt time (commit timestamps are client-controlled). GitHub sends no actor IP, so IP rules cannot apply to it.
+- R007's "5× baseline" branch also needs ≥ 5 MB and ≥ 5 samples (config/detection.json).
+- Each detection window keeps at most 1,000 events per entity.
+- Timestamps more than 10 minutes in the future are rejected.
+- Synthetic stream offers dev scenarios only, so held-out test scenarios are never seen while building.
 
 ## Known issues / blockers
+- Replaying a scenario again within minutes adds to the earlier run's alerts (counts double), because both end "now". Needs a "reset synthetic data" action before the demo (Phase 6).
+- Baseline limitation: a stolen-password login that raises only R003 teaches that IP after one alert.
+- Events arriving out of order across batches are not re-evaluated (e.g. failures delivered after the success).
+- Clearing the database while the API runs leaves stale detection state; restart the API afterwards.
 - Repo lives inside OneDrive: syncing `node_modules` can cause file-lock errors. Consider moving it or excluding it from sync.
 - Public dataset licence/fit not yet verified (spec §17.2)
 - Groq model IDs and rate limits not yet chosen (fill GROQ_TEXT_MODEL, EVAL_JUDGE_MODEL, GROQ_*_LIMIT)
 
 ## Next up
-1. Phase 2: auth, ingest pipeline, connectors, rules R001–R008, live UI.
+1. Owner: deliver one real GitHub webhook (README, "Try it" step 3) or agree to defer that check.
+2. Phase 3: correlation, kill chain, attack graph, risk + confidence, Incidents page.
+3. Before Phase 4, owner: Groq API key and model IDs (GROQ_TEXT_MODEL, EVAL_JUDGE_MODEL, rate limits) in .env.

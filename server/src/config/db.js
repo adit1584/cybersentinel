@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 
 mongoose.set('strictQuery', true);
 
-export async function connectDb(uri) {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+export async function connectDb(uri, options = {}) {
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, ...options });
   return mongoose.connection;
 }
 
@@ -19,5 +19,19 @@ export async function dbStatus() {
     return 'connected';
   } catch {
     return 'unreachable';
+  }
+}
+
+/**
+ * Empty the current database and rebuild collections and indexes. For tests and eval only;
+ * connect with autoCreate/autoIndex off so nothing is being created while it is dropped.
+ */
+export const MANUAL_SCHEMA = { autoCreate: false, autoIndex: false };
+
+export async function resetDatabase() {
+  await mongoose.connection.db.dropDatabase();
+  for (const model of Object.values(mongoose.models)) {
+    await model.createCollection();
+    await model.createIndexes();
   }
 }

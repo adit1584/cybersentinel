@@ -1,0 +1,4 @@
+{
+  "note": "Example indicators using documentation address ranges. Replace with a real feed.",
+  "ips": ["203.0.113.250", "198.51.100.250"]
+}

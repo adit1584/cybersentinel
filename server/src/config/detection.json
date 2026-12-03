@@ -1,0 +1,23 @@
+{
+  "adminRoles": ["admin", "owner", "root", "administrator", "superuser"],
+  "latenessMs": 300000,
+  "baseline": { "minEvents": 20, "minSpanDays": 7, "blockLearningAtSeverity": 40 },
+  "sensitivePatterns": [
+    "secret",
+    "\\.env($|\\.)",
+    "credential",
+    "id_rsa",
+    "\\.pem$",
+    "private[-_]?key"
+  ],
+  "rules": {
+    "R001": { "threshold": 10, "windowMinutes": 5 },
+    "R002": { "failures": 5, "windowMinutes": 10 },
+    "R003": {},
+    "R004": {},
+    "R005": {},
+    "R006": { "windowMinutes": 15 },
+    "R007": { "multiplier": 5, "absoluteBytes": 100000000, "minBytes": 5000000, "minSamples": 5 },
+    "R008": { "windowMinutes": 60, "elevatedSeverity": 75 }
+  }
+}

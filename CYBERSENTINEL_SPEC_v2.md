@@ -302,7 +302,7 @@ class Connector {
 
 ### 7.2 Synthetic Live Stream (Tier 1)
 - Replays `data/scenarios/{dev,test}/*.json`, including their **baseline history**, then the attack, mixed with random benign noise.
-- Time compression rewrites **event timestamps** consistently. Detection always uses event time, so 60× compression produces the same alerts as 1×.
+- Event timestamps are shifted by **one constant offset** (the scenario ends "now"). Speed changes only delivery pacing, never event spacing, so 60× produces the same alerts as 1×.
 - UI controls: start/stop, scenario, speed, noise level.
 - Emits through the **same ingest pipeline**.
 
@@ -323,7 +323,7 @@ Log tailer (`agent/cs-collector.js` → generic webhook); AWS CloudTrail and Def
 ## 8. Event Pipeline (`pipeline/ingest.js`)
 
 ```
-raw → verify → connector.normalize() → Zod validate → redact → dedupe → enrich → insertMany → update Entity baselines → emit SSE → detection
+raw → verify → connector.normalize() → Zod validate → redact → dedupe → enrich → insertMany → for each event in time order: detect, THEN update the baseline → emit SSE
 ```
 - **Normalize:** map to the schema; convert timestamps to UTC.
 - **Redact:** mask token/key/password patterns (GitHub PATs, AWS keys, JWTs, `password=`…) in `raw` and `untrustedText` before storage.

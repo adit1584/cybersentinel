@@ -36,6 +36,8 @@ const eventSchema = new Schema(
     raw: Schema.Types.Mixed,
     untrustedText: [String],
     tags: [String],
+    // Highest severity of any alert this event is evidence for; 0 if none.
+    severity: { type: Number, default: 0 },
     alertIds: [String],
     incidentId: { type: String, default: null },
     scenarioId: String,
@@ -44,6 +46,7 @@ const eventSchema = new Schema(
 );
 
 eventSchema.index({ timestamp: -1 });
+eventSchema.index({ ingestedAt: -1, _id: -1 });
 eventSchema.index({ 'actor.username': 1, timestamp: -1 });
 eventSchema.index({ 'network.srcIp': 1, timestamp: -1 });
 eventSchema.index({ source: 1, timestamp: -1 });
