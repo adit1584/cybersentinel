@@ -1,0 +1,18 @@
+name: cybersentinel
+services:
+  mongo:
+    image: mongodb/mongodb-atlas-local:8.0.38-20261124T121746Z
+    # Fixed hostname: the single-node replica set stores it, so it must survive container recreation.
+    hostname: mongo
+    ports:
+      # Bound to localhost only: this dev database has no authentication.
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - mongo-search:/data/mongot
+
+volumes:
+  mongo-data:
+  mongo-config:
+  mongo-search:
