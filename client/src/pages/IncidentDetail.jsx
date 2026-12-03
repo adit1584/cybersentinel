@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import EventDrawer from '../components/EventDrawer.jsx';
+import ActionsTab from '../components/incident/ActionsTab.jsx';
 import EvidenceDrawer from '../components/incident/EvidenceDrawer.jsx';
 import FindingsTab from '../components/incident/FindingsTab.jsx';
+import ReportTab from '../components/incident/ReportTab.jsx';
 import TimelineTab from '../components/incident/TimelineTab.jsx';
 import TraceTab from '../components/incident/TraceTab.jsx';
 import { Button, Card, ErrorNote } from '../components/ui.jsx';
@@ -11,7 +13,7 @@ import { useSSE } from '../hooks/useSSE.js';
 import { api } from '../lib/api.js';
 import { bandClass, when, words } from '../lib/format.js';
 
-const TABS = ['Timeline & Graph', 'Findings', 'Agent Trace'];
+const TABS = ['Timeline & Graph', 'Findings', 'Agent Trace', 'Actions', 'Report'];
 
 function Scores({ incident }) {
   const { riskBreakdown: risk, confidenceBreakdown: confidence } = incident;
@@ -210,7 +212,7 @@ export default function IncidentDetail() {
           onSelect={setEventId}
         />
       )}
-      {tab !== TABS[0] && !latestId && (
+      {(tab === TABS[1] || tab === TABS[2]) && !latestId && (
         <p className="text-sm text-slate-500">This incident has not been investigated yet.</p>
       )}
       <ErrorNote error={investigation.error} />
@@ -219,14 +221,12 @@ export default function IncidentDetail() {
         (busy && result.findings.length === 0 ? (
           <p className="text-sm text-slate-400">The agents are working…</p>
         ) : (
-          <FindingsTab
-            investigation={result}
-            actions={actions.data ?? []}
-            catalogue={catalogue}
-            onOpen={openEvidence}
-          />
+          <FindingsTab investigation={result} catalogue={catalogue} onOpen={openEvidence} />
         ))}
       {tab === TABS[2] && result && <TraceTab investigation={result} live={live} />}
+
+      {tab === TABS[3] && <ActionsTab actions={actions.data ?? []} />}
+      {tab === TABS[4] && <ReportTab incidentId={incidentId} />}
 
       {evidence && (
         <EvidenceDrawer

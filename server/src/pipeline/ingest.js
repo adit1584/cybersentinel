@@ -6,9 +6,13 @@ import defaultConfig from '../config/detection.json' with { type: 'json' };
 import { Correlator } from '../correlation/correlator.js';
 import { DetectionEngine, retentionMs } from '../detection/engine.js';
 import { Alert } from '../models/Alert.js';
+import { Action } from '../models/Action.js';
 import { Connector } from '../models/Connector.js';
 import { Entity } from '../models/Entity.js';
 import { Event } from '../models/Event.js';
+import { Incident } from '../models/Incident.js';
+import { Investigation } from '../models/Investigation.js';
+import { Report } from '../models/Report.js';
 import { canonicalJSON, sha256 } from '../utils/hash.js';
 import { emptyBaseline, learn } from './baseline.js';
 import { enrich } from './enrich.js';
@@ -194,6 +198,54 @@ export class Ingestor {
         { $inc: { eventCount: n }, $set: { lastEventAt: at } },
       );
     }
+  }
+
+  /**
+   * Remove everything the synthetic stream produced, including incidents built from it, so a demo
+   * can be run again without the earlier run counting towards the same alerts.
+   */
+  reset(source = 'synthetic') {
+    const run = this.#queue.then(() => this.#removeSource(source));
+    this.#queue = run.catch(() => {});
+    return run;
+  }
+
+  async #removeSource(source) {
+    const events = await Event.find({ source }, { eventId: 1, 'actor.username': 1 }).lean();
+    const eventIds = events.map((e) => e.eventId);
+    const alerts = await Alert.find({ eventIds: { $in: eventIds } }, { alertId: 1 }).lean();
+    const alertIds = alerts.map((a) => a.alertId);
+    const incidents = await Incident.find(
+      { eventIds: { $in: eventIds } },
+      { incidentId: 1 },
+    ).lean();
+    const incidentIds = incidents.map((i) => i.incidentId);
+
+    for (const model of [Action, Investigation, Report, Incident]) {
+      await model.deleteMany({ incidentId: { $in: incidentIds } });
+    }
+    await Incident.updateMany({}, { $pull: { relatedIncidentIds: { $in: incidentIds } } });
+    await Alert.deleteMany({ alertId: { $in: alertIds } });
+    await Alert.updateMany({ incidentId: { $in: incidentIds } }, { incidentId: null });
+    await Event.deleteMany({ source });
+    await Event.updateMany(
+      { alertIds: { $in: alertIds } },
+      { $pull: { alertIds: { $in: alertIds } } },
+    );
+    await Event.updateMany({ alertIds: { $size: 0 } }, { severity: 0 });
+    await Event.updateMany({ incidentId: { $in: incidentIds } }, { incidentId: null });
+
+    // Baselines learned from removed events go too, unless the user has other activity.
+    const users = [...new Set(events.map((e) => e.actor?.username).filter(Boolean))];
+    const still = await Event.distinct('actor.username', { 'actor.username': { $in: users } });
+    await Entity.deleteMany({
+      type: 'user',
+      key: { $in: users.filter((u) => !still.includes(u)) },
+    });
+
+    this.engine = new DetectionEngine(this.config);
+    await this.rehydrate();
+    return { events: eventIds.length, alerts: alertIds.length, incidents: incidentIds.length };
   }
 
   /** Rebuild window state from the database after a restart. */

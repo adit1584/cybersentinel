@@ -28,7 +28,7 @@ function currentCommit() {
 }
 const gitCommit = currentCommit();
 
-export async function investigate(investigationId, { llm, knowledge, emit }) {
+export async function investigate(investigationId, { llm, knowledge, emit, verify = true }) {
   const investigation = await Investigation.findOne({ investigationId }).lean();
   const incident = await Incident.findOne({ incidentId: investigation.incidentId }).lean();
   if (!incident) throw new Error('The incident no longer exists');
@@ -68,6 +68,7 @@ export async function investigate(investigationId, { llm, knowledge, emit }) {
   const ctx = {
     investigationId,
     incidentId,
+    verify,
     incident,
     alerts,
     catalogue,

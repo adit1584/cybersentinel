@@ -18,14 +18,22 @@ const { values } = parseArgs({
   options: {
     split: { type: 'string', default: 'dev' },
     condition: { type: 'string', default: 'detection' },
+    runs: { type: 'string', default: '1' },
+    scenario: { type: 'string' },
+    tag: { type: 'string' },
   },
 });
 
 if (values.condition !== 'detection') {
-  console.error(
-    `Condition "${values.condition}" is not implemented yet (agent conditions: Phase 5).`,
-  );
-  process.exit(1);
+  // These call the model and cost quota; see HANDOFF.md.
+  const { runAgentEval } = await import('./runAgents.js');
+  await runAgentEval({ ...values, runs: Number(values.runs) });
+  process.exit(process.exitCode ?? 0);
+}
+
+if (values.split === 'test') {
+  const { checkFrozen } = await import('./runAgents.js');
+  checkFrozen(await loadScenarios('test'));
 }
 
 const scenarios = await loadScenarios(values.split);

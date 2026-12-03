@@ -363,6 +363,132 @@ function concurrentAttacks() {
   });
 }
 
+// d06: one address tries many accounts, gets into one
+function passwordSpray() {
+  const attacker = { ip: '203.0.113.120', country: 'NG' };
+  const targets = ['alice', 'bob', 'carol', 'dave', 'erin', 'frank'];
+  const spray = targets.flatMap((name, i) => [
+    event(clock(7, 0, i * 20), name, 'login_failed', attacker),
+    event(clock(7, 3, i * 20), name, 'login_failed', attacker),
+  ]);
+  const hit = event(clock(7, 6), 'dave', 'login_success', attacker);
+  const token = event(clock(7, 9), 'dave', 'token_created', {
+    ...attacker,
+    target: { resource: 'personal-access-token' },
+  });
+  const chain = [...spray, hit, token];
+  return build({
+    id: 'd06-password-spray',
+    title: 'Password spraying',
+    description: 'Two guesses each against six accounts from one address; one succeeds.',
+    history: baseline(targets, 601),
+    today: [...chain, ...noise(['bob', 'carol'], 602, 4, 12, 15)],
+    groups: [chain],
+    stages: ['credential_access', 'initial_access', 'persistence'],
+    band: 'Critical',
+    facts: [
+      ['One address 203.0.113.120 failed to log in to six accounts', spray],
+      ["dave's account was then logged in to from that address", [hit]],
+      ["A token was created on dave's account", [token]],
+    ],
+  });
+}
+
+// d07: an insider, from their usual desk
+function insiderCopy() {
+  const access = event(clock(11, 0), 'carol', 'repo_clone', {
+    target: { repo: 'acme/billing', sensitive: true },
+  });
+  const transfer = event(clock(11, 20), 'carol', 'data_transfer', {
+    bytesOut: 620_000_000,
+    target: { repo: 'acme/billing' },
+  });
+  return build({
+    id: 'd07-insider-copy',
+    title: 'Insider copies billing data',
+    description: 'No unusual login: a large copy of sensitive data from the usual address.',
+    history: baseline(['carol', 'dave'], 701),
+    today: [access, transfer, ...noise(['dave'], 702, 4, 12, 15)],
+    groups: [[access, transfer]],
+    stages: ['collection', 'exfiltration'],
+    band: 'High',
+    facts: [
+      ['carol cloned the sensitive repository acme/billing', [access]],
+      ['About 620 MB was transferred out by carol', [transfer]],
+    ],
+  });
+}
+
+// d08: a guessing attempt that gets nowhere
+function failedGuessing() {
+  const attacker = { ip: '203.0.113.140', country: 'CN' };
+  const failures = Array.from({ length: 25 }, (_, i) =>
+    event(clock(2, 0, i * 8), 'erin', 'login_failed', attacker),
+  );
+  return build({
+    id: 'd08-failed-guessing',
+    title: 'Password guessing that fails',
+    description: 'Many failed logins and no success.',
+    history: baseline(['erin', 'bob'], 801),
+    today: [...failures, ...noise(['bob'], 802, 4, 12, 12)],
+    groups: [failures],
+    stages: ['credential_access'],
+    band: 'Medium',
+    facts: [
+      ["erin's account saw 25 failed logins from 203.0.113.140 and none succeeded", failures],
+    ],
+  });
+}
+
+// d09: big but legitimate
+function releaseDay() {
+  const build1 = event(clock(8, 0), 'dave', 'data_transfer', {
+    bytesOut: 310_000_000,
+    target: { repo: 'acme/webapp', resource: 'release-artifacts' },
+  });
+  const token = event(clock(8, 30), 'dave', 'token_created', {
+    target: { resource: 'ci-release-token' },
+  });
+  return build({
+    id: 'd09-release-day',
+    title: 'Release day',
+    description: 'A planned large artifact upload and a CI token, from the usual address.',
+    history: baseline(['dave', 'bob'], 901),
+    today: [build1, token, ...noise(['bob', 'dave'], 902, 4, 12, 20)],
+    decoys: [build1, token],
+  });
+}
+
+// d10: slow and quiet takeover
+function slowTakeover() {
+  const attacker = { ip: '203.0.113.160', country: 'UA' };
+  const login = event(clock(6, 0), 'frank', 'login_success', attacker);
+  const grant = event(clock(6, 45), 'frank', 'permission_changed', {
+    ...attacker,
+    target: { account: 'bob', role: 'admin' },
+  });
+  const key = event(clock(7, 30), 'frank', 'key_created', {
+    ...attacker,
+    target: { repo: 'acme/infra', resource: 'deploy-key' },
+  });
+  const chain = [login, grant, key];
+  return build({
+    id: 'd10-slow-takeover',
+    title: 'Slow account takeover',
+    description: 'A foreign login followed, over 90 minutes, by an admin grant and a key.',
+    history: baseline(['frank', 'bob'], 1001),
+    today: [...chain, ...noise(['bob'], 1002, 4, 12, 15)],
+    groups: [chain],
+    stages: ['initial_access', 'privilege_escalation', 'persistence'],
+    band: 'Critical',
+    facts: [
+      ['frank logged in from a new address 203.0.113.160', [login]],
+      ['bob was granted admin', [grant]],
+      ['A deploy key was created', [key]],
+    ],
+  });
+}
+
 mkdirSync(outDir, { recursive: true });
 for (const scenario of [
   compromisedAdmin(),
@@ -370,6 +496,11 @@ for (const scenario of [
   benignLookalikes(),
   noiseOnly(),
   concurrentAttacks(),
+  passwordSpray(),
+  insiderCopy(),
+  failedGuessing(),
+  releaseDay(),
+  slowTakeover(),
 ]) {
   writeFileSync(`${outDir}/${scenario.id}.json`, `${JSON.stringify(scenario, null, 1)}\n`);
   console.log(

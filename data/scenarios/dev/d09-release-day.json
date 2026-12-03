@@ -1,0 +1,1532 @@
+{
+ "id": "d09-release-day",
+ "split": "dev",
+ "title": "Release day",
+ "description": "A planned large artifact upload and a CI token, from the usual address.",
+ "author": "Claude Code (initial dev set; same author as the rules)",
+ "written_after_freeze": false,
+ "baseline_events": [
+  {
+   "id": "b001",
+   "timestamp": "2026-11-08T03:35:14.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b002",
+   "timestamp": "2026-11-08T03:42:05.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b003",
+   "timestamp": "2026-11-08T04:23:05.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b004",
+   "timestamp": "2026-11-08T05:01:49.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b005",
+   "timestamp": "2026-11-08T08:11:00.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1342365
+   }
+  },
+  {
+   "id": "b006",
+   "timestamp": "2026-11-08T09:03:57.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1254580
+   }
+  },
+  {
+   "id": "b007",
+   "timestamp": "2026-11-09T04:07:34.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b008",
+   "timestamp": "2026-11-09T04:14:32.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b009",
+   "timestamp": "2026-11-09T04:58:36.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b010",
+   "timestamp": "2026-11-09T05:12:53.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b011",
+   "timestamp": "2026-11-09T07:23:39.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1755688
+   }
+  },
+  {
+   "id": "b012",
+   "timestamp": "2026-11-09T08:23:44.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 950211
+   }
+  },
+  {
+   "id": "b013",
+   "timestamp": "2026-11-10T04:00:04.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b014",
+   "timestamp": "2026-11-10T04:24:39.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b015",
+   "timestamp": "2026-11-10T04:48:54.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b016",
+   "timestamp": "2026-11-10T05:38:16.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b017",
+   "timestamp": "2026-11-10T07:51:29.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1407720
+   }
+  },
+  {
+   "id": "b018",
+   "timestamp": "2026-11-10T09:49:49.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 283699
+   }
+  },
+  {
+   "id": "b019",
+   "timestamp": "2026-11-11T03:43:03.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b020",
+   "timestamp": "2026-11-11T04:05:56.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b021",
+   "timestamp": "2026-11-11T04:12:16.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b022",
+   "timestamp": "2026-11-11T05:42:43.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b023",
+   "timestamp": "2026-11-11T07:23:32.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1955827
+   }
+  },
+  {
+   "id": "b024",
+   "timestamp": "2026-11-11T08:51:38.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1107818
+   }
+  },
+  {
+   "id": "b025",
+   "timestamp": "2026-11-12T03:46:14.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b026",
+   "timestamp": "2026-11-12T03:50:55.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b027",
+   "timestamp": "2026-11-12T04:38:58.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b028",
+   "timestamp": "2026-11-12T05:21:03.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b029",
+   "timestamp": "2026-11-12T08:44:33.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1382127
+   }
+  },
+  {
+   "id": "b030",
+   "timestamp": "2026-11-12T09:31:19.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 223412
+   }
+  },
+  {
+   "id": "b031",
+   "timestamp": "2026-11-13T03:47:22.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b032",
+   "timestamp": "2026-11-13T04:05:27.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b033",
+   "timestamp": "2026-11-13T04:07:24.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b034",
+   "timestamp": "2026-11-13T05:03:02.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b035",
+   "timestamp": "2026-11-13T06:47:35.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1322016
+   }
+  },
+  {
+   "id": "b036",
+   "timestamp": "2026-11-13T08:48:11.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1296974
+   }
+  },
+  {
+   "id": "b037",
+   "timestamp": "2026-11-14T03:30:15.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b038",
+   "timestamp": "2026-11-14T04:15:19.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b039",
+   "timestamp": "2026-11-14T04:43:59.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b040",
+   "timestamp": "2026-11-14T05:25:02.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b041",
+   "timestamp": "2026-11-14T07:41:28.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 214287
+   }
+  },
+  {
+   "id": "b042",
+   "timestamp": "2026-11-14T07:45:30.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1458230
+   }
+  },
+  {
+   "id": "b043",
+   "timestamp": "2026-11-15T03:59:42.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b044",
+   "timestamp": "2026-11-15T04:06:02.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b045",
+   "timestamp": "2026-11-15T04:30:58.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b046",
+   "timestamp": "2026-11-15T04:51:38.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b047",
+   "timestamp": "2026-11-15T07:31:28.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1685678
+   }
+  },
+  {
+   "id": "b048",
+   "timestamp": "2026-11-15T09:43:21.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1618946
+   }
+  },
+  {
+   "id": "b049",
+   "timestamp": "2026-11-16T04:00:14.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b050",
+   "timestamp": "2026-11-16T04:16:03.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b051",
+   "timestamp": "2026-11-16T05:33:09.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b052",
+   "timestamp": "2026-11-16T06:03:45.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b053",
+   "timestamp": "2026-11-16T07:20:53.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1106832
+   }
+  },
+  {
+   "id": "b054",
+   "timestamp": "2026-11-16T09:17:17.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 668165
+   }
+  },
+  {
+   "id": "b055",
+   "timestamp": "2026-11-17T03:47:28.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b056",
+   "timestamp": "2026-11-17T03:55:12.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b057",
+   "timestamp": "2026-11-17T04:25:33.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b058",
+   "timestamp": "2026-11-17T05:21:27.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "b059",
+   "timestamp": "2026-11-17T08:32:36.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1638334
+   }
+  },
+  {
+   "id": "b060",
+   "timestamp": "2026-11-17T09:30:48.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 495270
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "e001",
+   "timestamp": "2026-11-18T04:53:21.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 510234
+   }
+  },
+  {
+   "id": "e002",
+   "timestamp": "2026-11-18T05:41:36.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 465350
+   }
+  },
+  {
+   "id": "e003",
+   "timestamp": "2026-11-18T06:18:13.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e004",
+   "timestamp": "2026-11-18T06:43:14.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e005",
+   "timestamp": "2026-11-18T07:15:15.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e006",
+   "timestamp": "2026-11-18T07:30:19.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e007",
+   "timestamp": "2026-11-18T07:34:30.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e008",
+   "timestamp": "2026-11-18T07:58:44.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e009",
+   "timestamp": "2026-11-18T08:00:00.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp",
+    "resource": "release-artifacts"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 310000000
+   }
+  },
+  {
+   "id": "e010",
+   "timestamp": "2026-11-18T08:20:34.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e011",
+   "timestamp": "2026-11-18T08:28:16.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e012",
+   "timestamp": "2026-11-18T08:30:00.000Z",
+   "category": "iam",
+   "action": "token_created",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "resource": "ci-release-token"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e013",
+   "timestamp": "2026-11-18T09:13:23.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e014",
+   "timestamp": "2026-11-18T09:35:03.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e015",
+   "timestamp": "2026-11-18T09:36:31.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e016",
+   "timestamp": "2026-11-18T10:14:52.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1378452
+   }
+  },
+  {
+   "id": "e017",
+   "timestamp": "2026-11-18T10:37:47.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e018",
+   "timestamp": "2026-11-18T10:50:08.000Z",
+   "category": "network",
+   "action": "data_transfer",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    },
+    "bytesOut": 1362177
+   }
+  },
+  {
+   "id": "e019",
+   "timestamp": "2026-11-18T10:54:17.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "bob"
+   },
+   "network": {
+    "srcIp": "198.51.100.12",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e020",
+   "timestamp": "2026-11-18T11:07:20.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e021",
+   "timestamp": "2026-11-18T11:16:50.000Z",
+   "category": "repo",
+   "action": "code_push",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "target": {
+    "repo": "acme/webapp"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  },
+  {
+   "id": "e022",
+   "timestamp": "2026-11-18T11:43:14.000Z",
+   "category": "auth",
+   "action": "login_success",
+   "outcome": "success",
+   "actor": {
+    "username": "dave"
+   },
+   "network": {
+    "srcIp": "198.51.100.14",
+    "geo": {
+     "country": "IN"
+    }
+   }
+  }
+ ],
+ "ground_truth": {
+  "malicious_event_ids": [],
+  "incident_groups": [],
+  "expected_stages": [],
+  "expected_band": null,
+  "key_facts": [],
+  "benign_decoys": [
+   "e009",
+   "e012"
+  ]
+ }
+}

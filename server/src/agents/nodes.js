@@ -24,7 +24,7 @@ const ask = (llm, label, user, maxTokens) =>
 const NO_TAKEOVER =
   'No alert here concerns a failed or unfamiliar login, so nothing shows that an account was taken over. The activity may be legitimate.';
 
-function alertSummary({ alerts }) {
+export function alertSummary({ alerts }) {
   const lines = alerts
     .slice(0, 20)
     .map((a) => `${a.ruleId} severity ${a.severity} (${a.stage}): ${a.ruleName}`);
@@ -187,6 +187,16 @@ ${findings.map((f) => `${f.id}: ${sanitize(f.claim, 300)} [${f.cited.join(',')}]
     const judged = new Map();
     const labelled = labelledFindings(state);
     const pending = [...labelled, ...state.hypotheses].filter((f) => f.status === 'pending');
+
+    // Condition A1 of the evaluation: findings pass through unchecked.
+    if (ctx.verify === false) {
+      const pass = (f) => ({ ...f, status: 'verified' });
+      return {
+        update: { findings: labelled.map(pass), hypotheses: state.hypotheses.map(pass) },
+        input: `${pending.length} claims`,
+        output: { verification: 'disabled' },
+      };
+    }
 
     const forModel = [];
     for (const finding of pending) {

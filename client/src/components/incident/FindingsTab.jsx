@@ -50,7 +50,7 @@ function List({ title, items, ...rest }) {
   );
 }
 
-export default function FindingsTab({ investigation, actions, catalogue, onOpen }) {
+export default function FindingsTab({ investigation, catalogue, onOpen }) {
   const { findings, narrative, gaps, assessment } = investigation;
   const props = { catalogue, onOpen };
   return (
@@ -65,7 +65,7 @@ export default function FindingsTab({ investigation, actions, catalogue, onOpen 
         <List title="Verified" items={findings.filter((f) => f.status === 'verified')} {...props} />
         <List title="Rejected" items={findings.filter((f) => f.status === 'rejected')} {...props} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+      <div>
         <section>
           <h3 className="mb-1 text-sm font-semibold">What the evidence does not show</h3>
           <ul className="ml-4 list-disc text-sm text-slate-300">
@@ -73,24 +73,6 @@ export default function FindingsTab({ investigation, actions, catalogue, onOpen 
               <li key={i}>{g}</li>
             ))}
           </ul>
-        </section>
-        <section>
-          <h3 className="mb-1 text-sm font-semibold">Proposed actions</h3>
-          {actions.length === 0 && <p className="text-sm text-slate-500">None proposed.</p>}
-          <ul className="space-y-1 text-sm">
-            {actions.map((a) => (
-              <li key={a.actionId}>
-                <span className="font-mono text-xs text-cyan-300">{a.type}</span> {a.params?.target}{' '}
-                <span className="text-slate-500">
-                  · from {a.findingRefs.join(', ')} · {a.status}
-                </span>
-                <p className="text-xs text-slate-400">{a.rationale}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-xs text-slate-500">
-            Approving and rejecting arrives in a later phase. Nothing is ever executed.
-          </p>
         </section>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { api } from '../../lib/api.js';
 import { when } from '../../lib/format.js';
 import { Button, Card, ErrorNote, inputClass } from '../ui.jsx';
 
-export default function SyntheticCard({ stats }) {
+export default function SyntheticCard({ stats, isAdmin }) {
   const queryClient = useQueryClient();
   const [scenarioId, setScenarioId] = useState('');
   const [speed, setSpeed] = useState(120);
@@ -22,6 +22,11 @@ export default function SyntheticCard({ stats }) {
   const control = useMutation({
     mutationFn: ({ path, body }) => api(path, { method: 'POST', body }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['synthetic-status'] }),
+  });
+
+  const reset = useMutation({
+    mutationFn: () => api('/synthetic/reset', { method: 'POST' }),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 
   const selected = scenarioId || scenarios.data?.[0]?.id || '';
@@ -96,7 +101,27 @@ export default function SyntheticCard({ stats }) {
           )}
         </div>
       </div>
-      <ErrorNote error={control.error ?? scenarios.error} />
+      <ErrorNote error={control.error ?? scenarios.error ?? reset.error} />
+      {isAdmin && (
+        <div className="mt-3 border-t border-slate-800 pt-3">
+          <Button
+            variant="danger"
+            disabled={reset.isPending}
+            onClick={() =>
+              window.confirm(
+                'Delete all synthetic events and the alerts, incidents and reports built from them?',
+              ) && reset.mutate()
+            }
+          >
+            Reset demo data
+          </Button>
+          {reset.data && (
+            <p className="mt-1 text-xs text-slate-400">
+              Removed {reset.data.events} events and {reset.data.incidents} incidents.
+            </p>
+          )}
+        </div>
+      )}
       {run?.error && <p className="mt-2 text-sm text-red-300">{run.error}</p>}
     </Card>
   );

@@ -13,7 +13,7 @@ const NAMES = [
   'riskAssessment',
   'responsePlanning',
 ];
-const common = read('system');
+export const commonRules = read('system');
 
 /** System prompt per agent: the shared rules, then the agent's own task. */
-export const prompts = Object.fromEntries(NAMES.map((n) => [n, `${common}\n${read(n)}`]));
+export const prompts = Object.fromEntries(NAMES.map((n) => [n, `${commonRules}\n${read(n)}`]));

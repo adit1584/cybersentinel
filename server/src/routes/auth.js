@@ -2,7 +2,13 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { clearSession, requireAuth, sessionUser, setSession } from '../middleware/auth.js';
+import {
+  clearSession,
+  requireAuth,
+  requireRole,
+  sessionUser,
+  setSession,
+} from '../middleware/auth.js';
 import { AppError } from '../middleware/error.js';
 import { validate } from '../middleware/validate.js';
 import { User } from '../models/User.js';
@@ -75,6 +81,11 @@ export function authRouter() {
   router.post('/logout', (_req, res) => {
     clearSession(res);
     res.status(204).end();
+  });
+
+  router.get('/users', requireAuth, requireRole('admin'), async (_req, res) => {
+    const users = await User.find().sort({ createdAt: 1 }).lean();
+    res.json({ users: users.map(publicUser) });
   });
 
   router.get('/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));

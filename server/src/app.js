@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
@@ -14,6 +15,7 @@ import { evidenceRouter } from './routes/evidence.js';
 import { healthRouter } from './routes/health.js';
 import { incidentRouter } from './routes/incidents.js';
 import { investigationRouter } from './routes/investigations.js';
+import { reportRouter } from './routes/reports.js';
 import { streamRouter } from './routes/stream.js';
 import { syntheticRouter } from './routes/synthetic.js';
 import { webhookRouter } from './routes/webhooks.js';
@@ -35,10 +37,22 @@ export function createApp({
   app.use(cookieParser());
   app.use('/api/health', healthRouter);
 
+  // A generous ceiling for signed-in use; login and webhooks have tighter ones of their own.
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: 60_000,
+      limit: 1200,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { error: { code: 'rate_limited', message: 'Too many requests' } },
+    }),
+  );
   app.use('/api', requireCsrfHeader);
   app.use('/api/auth', authRouter());
   app.use('/api/connectors', requireAuth, connectorRouter(ingestor));
-  app.use('/api/synthetic', requireAuth, syntheticRouter(synthetic));
+  app.use('/api/synthetic', requireAuth, syntheticRouter(synthetic, ingestor));
+  app.use('/api/reports', requireAuth, reportRouter());
   app.use('/api/evidence', requireAuth, evidenceRouter(ingestor, knowledge));
   app.use('/api/stream', requireAuth, streamRouter(ingestor));
   app.use('/api/incidents', requireAuth, incidentRouter());

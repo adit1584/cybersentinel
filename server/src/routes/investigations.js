@@ -1,16 +1,33 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { AppError } from '../middleware/error.js';
 import { validate } from '../middleware/validate.js';
+import { decide } from '../response/decide.js';
 import { Action } from '../models/Action.js';
 import { Chunk, KnowledgeDocument } from '../models/Document.js';
 import { Investigation } from '../models/Investigation.js';
 
-const actionQuery = z.object({ incidentId: z.string().max(64) });
+const actionQuery = z.object({
+  incidentId: z.string().max(64).optional(),
+  status: z.enum(['proposed', 'approved', 'rejected', 'simulated_executed']).optional(),
+});
+const decisionBody = z.strictObject({
+  decision: z.enum(['approve', 'reject']),
+  comment: z.string().trim().max(500).default(''),
+});
 
 /** Read-only views of investigations, proposed actions and the runbook corpus. */
 export function investigationRouter(runner) {
   const router = Router();
+  // Each run costs model quota.
+  const investigateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: { code: 'rate_limited', message: 'Too many investigations; wait a minute' } },
+  });
 
   router.get('/investigations/status', (_req, res) => {
     res.json({ llmConfigured: runner.llm.configured, model: runner.llm.model ?? null });
@@ -25,16 +42,29 @@ export function investigationRouter(runner) {
     res.json({ investigation });
   });
 
-  router.post('/incidents/:incidentId/investigate', async (req, res) => {
+  router.post('/incidents/:incidentId/investigate', investigateLimit, async (req, res) => {
     const investigationId = await runner.enqueue(req.params.incidentId);
     res.status(202).json({ investigationId });
   });
 
   router.get('/actions', validate(actionQuery, 'query'), async (req, res) => {
-    const actions = await Action.find({ incidentId: req.valid.query.incidentId }, { _id: 0 })
-      .sort({ priority: 1 })
+    const { incidentId, status } = req.valid.query;
+    const actions = await Action.find(
+      { ...(incidentId && { incidentId }), ...(status && { status }) },
+      { _id: 0 },
+    )
+      .sort({ priority: 1, createdAt: -1 })
+      .limit(200)
       .lean();
     res.json({ actions });
+  });
+
+  router.post('/actions/:actionId/decision', validate(decisionBody), async (req, res) => {
+    const action = await decide(req.params.actionId, {
+      ...req.valid.body,
+      user: req.user.email,
+    });
+    res.json({ action });
   });
 
   router.get('/documents', async (_req, res) => {
