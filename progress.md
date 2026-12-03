@@ -4,7 +4,7 @@ Source of truth for the build: `CYBERSENTINEL_SPEC_v2.md` (supersedes `CYBERSENT
 Update this file after EVERY completed task. Any new agent: read the v2 spec, then this file, then continue from "Next up".
 
 ## Current status
-- Phase: 0 complete; Phase 1 next
+- Phase: 1 complete; Phase 2 in progress
 - Tier: 1 (do not start Tier 2/3 until Tier 1 Definition of Done, spec §22)
 - Last updated by: Claude Code
 - Last updated at: 2026-12-03
@@ -15,7 +15,8 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - Dev: `npm run dev`
 - Test: `npm test`
 - Lint: `npm run lint`
-- Eval: `npm run eval -- --condition A2 --split dev --runs 3`
+- Eval (detection): `npm run eval -- --split dev`  (agent conditions B0/B1/A1/A2 arrive in Phase 5)
+- Rebuild dev scenarios: `npm run scenarios`
 
 ## Assumptions made (add as you go)
 - Team size 1–2; local dev via docker-compose (mongodb-atlas-local); deploy is Tier 3.
@@ -31,10 +32,10 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - [x] Root scripts: dev / test / lint / eval
 
 ## Phase 1 — Data & Evaluation Foundation
-- [ ] Event / Entity / Alert models + Zod normalized schema
-- [ ] Scenario format + loader
-- [ ] 5 dev scenarios with baseline history + ground truth (incl. benign look-alike, noise-only)
-- [ ] eval/runEval.js skeleton (detection metrics, commit hash in results)
+- [x] Event / Entity / Alert models + Zod normalized schema
+- [x] Scenario format + loader
+- [x] 5 dev scenarios with baseline history + ground truth (incl. benign look-alike, noise-only)
+- [x] eval/runEval.js skeleton (detection metrics, commit hash in results)
 
 ## Phase 2 — Ingestion + Detection
 - [ ] Auth (httpOnly cookie JWT, roles)
@@ -94,4 +95,4 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - Groq model IDs and rate limits not yet chosen (fill GROQ_TEXT_MODEL, EVAL_JUDGE_MODEL, GROQ_*_LIMIT)
 
 ## Next up
-1. Phase 1: models, scenario format, 5 dev scenarios, eval skeleton.
+1. Phase 2: auth, ingest pipeline, connectors, rules R001–R008, live UI.

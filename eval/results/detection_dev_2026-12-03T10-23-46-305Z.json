@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-03T10:23:46.305Z",
+  "condition": "detection",
+  "split": "dev",
+  "engine": "none (Phase 1 skeleton)",
+  "gitCommit": "aab78b31d9c5a7a4eda642464321a5a85814c356",
+  "gitDirty": false,
+  "node": "v24.15.0",
+  "aggregate": {
+    "counts": {
+      "events": 193,
+      "malicious": 41,
+      "benign": 152,
+      "decoys": 15,
+      "truePositives": 0,
+      "falsePositives": 0,
+      "decoysFlagged": 0,
+      "baselineFlagged": 0
+    },
+    "scores": {
+      "precision": null,
+      "recall": 0,
+      "falsePositiveRate": 0,
+      "decoyFlagRate": 0
+    }
+  },
+  "scenarios": [
+    {
+      "id": "d01-compromised-admin",
+      "counts": {
+        "events": 44,
+        "malicious": 20,
+        "benign": 24,
+        "decoys": 0,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": 0,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [],
+      "ms": 0
+    },
+    {
+      "id": "d02-token-theft",
+      "counts": {
+        "events": 26,
+        "malicious": 6,
+        "benign": 20,
+        "decoys": 0,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": 0,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [],
+      "ms": 0
+    },
+    {
+      "id": "d03-benign-lookalikes",
+      "counts": {
+        "events": 25,
+        "malicious": 0,
+        "benign": 25,
+        "decoys": 9,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": 0
+      },
+      "alerts": [],
+      "ms": 0
+    },
+    {
+      "id": "d04-noise-only",
+      "counts": {
+        "events": 62,
+        "malicious": 0,
+        "benign": 62,
+        "decoys": 0,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [],
+      "ms": 0
+    },
+    {
+      "id": "d05-concurrent-attacks",
+      "counts": {
+        "events": 36,
+        "malicious": 15,
+        "benign": 21,
+        "decoys": 6,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": 0,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": 0
+      },
+      "alerts": [],
+      "ms": 0
+    }
+  ]
+}
