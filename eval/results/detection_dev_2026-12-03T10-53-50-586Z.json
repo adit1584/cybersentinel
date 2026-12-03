@@ -1,0 +1,397 @@
+{
+  "generatedAt": "2026-12-03T10:53:50.586Z",
+  "condition": "detection",
+  "split": "dev",
+  "engine": "rules R001-R008 via the ingest pipeline",
+  "gitCommit": "15b7421149adfe5418410952f4e832ad8dcc3c41",
+  "gitDirty": false,
+  "node": "v24.15.0",
+  "aggregate": {
+    "counts": {
+      "events": 193,
+      "malicious": 41,
+      "benign": 152,
+      "decoys": 15,
+      "truePositives": 39,
+      "falsePositives": 5,
+      "decoysFlagged": 5,
+      "baselineFlagged": 6
+    },
+    "scores": {
+      "precision": 0.8863636363636364,
+      "recall": 0.9512195121951219,
+      "falsePositiveRate": 0.03289473684210526,
+      "decoyFlagRate": 0.3333333333333333
+    }
+  },
+  "scenarios": [
+    {
+      "id": "d01-compromised-admin",
+      "counts": {
+        "events": 44,
+        "malicious": 20,
+        "benign": 24,
+        "decoys": 0,
+        "truePositives": 20,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [
+        {
+          "ruleId": "R001",
+          "severity": 40,
+          "stage": "credential_access",
+          "eventIds": [
+            "e009",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e020",
+            "e021",
+            "e022"
+          ]
+        },
+        {
+          "ruleId": "R002",
+          "severity": 70,
+          "stage": "initial_access",
+          "eventIds": [
+            "e009",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e020",
+            "e021",
+            "e022",
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R004",
+          "severity": 60,
+          "stage": "persistence",
+          "eventIds": [
+            "e024"
+          ]
+        },
+        {
+          "ruleId": "R005",
+          "severity": 65,
+          "stage": "privilege_escalation",
+          "eventIds": [
+            "e025"
+          ]
+        },
+        {
+          "ruleId": "R006",
+          "severity": 55,
+          "stage": "collection",
+          "eventIds": [
+            "e023",
+            "e027"
+          ]
+        },
+        {
+          "ruleId": "R007",
+          "severity": 60,
+          "stage": "exfiltration",
+          "eventIds": [
+            "e029"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 75,
+          "stage": "persistence",
+          "eventIds": [
+            "e023",
+            "e028"
+          ]
+        }
+      ],
+      "ms": 839
+    },
+    {
+      "id": "d02-token-theft",
+      "counts": {
+        "events": 26,
+        "malicious": 6,
+        "benign": 20,
+        "decoys": 0,
+        "truePositives": 4,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e011"
+          ]
+        },
+        {
+          "ruleId": "R006",
+          "severity": 55,
+          "stage": "collection",
+          "eventIds": [
+            "e011",
+            "e016"
+          ]
+        },
+        {
+          "ruleId": "R007",
+          "severity": 60,
+          "stage": "exfiltration",
+          "eventIds": [
+            "e017"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 75,
+          "stage": "persistence",
+          "eventIds": [
+            "e011",
+            "e012"
+          ]
+        }
+      ],
+      "ms": 655
+    },
+    {
+      "id": "d03-benign-lookalikes",
+      "counts": {
+        "events": 25,
+        "malicious": 0,
+        "benign": 25,
+        "decoys": 9,
+        "truePositives": 0,
+        "falsePositives": 4,
+        "decoysFlagged": 4,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": 0,
+        "recall": null,
+        "falsePositiveRate": 0.16,
+        "decoyFlagRate": 0.4444444444444444
+      },
+      "alerts": [
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R004",
+          "severity": 60,
+          "stage": "persistence",
+          "eventIds": [
+            "e002"
+          ]
+        },
+        {
+          "ruleId": "R005",
+          "severity": 65,
+          "stage": "privilege_escalation",
+          "eventIds": [
+            "e003"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 50,
+          "stage": "persistence",
+          "eventIds": [
+            "e009"
+          ]
+        }
+      ],
+      "ms": 709
+    },
+    {
+      "id": "d04-noise-only",
+      "counts": {
+        "events": 62,
+        "malicious": 0,
+        "benign": 62,
+        "decoys": 0,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [],
+      "ms": 821
+    },
+    {
+      "id": "d05-concurrent-attacks",
+      "counts": {
+        "events": 36,
+        "malicious": 15,
+        "benign": 21,
+        "decoys": 6,
+        "truePositives": 15,
+        "falsePositives": 1,
+        "decoysFlagged": 1,
+        "baselineFlagged": 6
+      },
+      "scores": {
+        "precision": 0.9375,
+        "recall": 1,
+        "falsePositiveRate": 0.047619047619047616,
+        "decoyFlagRate": 0.16666666666666666
+      },
+      "alerts": [
+        {
+          "ruleId": "R001",
+          "severity": 40,
+          "stage": "credential_access",
+          "eventIds": [
+            "e011",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e020",
+            "e021",
+            "e022",
+            "e024",
+            "e025"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b166"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b167"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b168"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b169"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b170"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b171"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R005",
+          "severity": 65,
+          "stage": "privilege_escalation",
+          "eventIds": [
+            "e031"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 75,
+          "stage": "persistence",
+          "eventIds": [
+            "e023",
+            "e029"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 50,
+          "stage": "persistence",
+          "eventIds": [
+            "e027"
+          ]
+        }
+      ],
+      "ms": 707
+    }
+  ]
+}
