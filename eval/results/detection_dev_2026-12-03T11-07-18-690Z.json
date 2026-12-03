@@ -1,0 +1,624 @@
+{
+  "generatedAt": "2026-12-03T11:07:18.690Z",
+  "condition": "detection",
+  "split": "dev",
+  "engine": "rules R001-R008 + correlation via the ingest pipeline",
+  "gitCommit": "f249d4af73af3d381ab30a7f216995ef2d3ba393",
+  "gitDirty": false,
+  "node": "v24.15.0",
+  "aggregate": {
+    "counts": {
+      "events": 193,
+      "malicious": 41,
+      "benign": 152,
+      "decoys": 15,
+      "truePositives": 39,
+      "falsePositives": 5,
+      "decoysFlagged": 5,
+      "baselineFlagged": 6
+    },
+    "scores": {
+      "precision": 0.8863636363636364,
+      "recall": 0.9512195121951219,
+      "falsePositiveRate": 0.03289473684210526,
+      "decoyFlagRate": 0.3333333333333333
+    },
+    "correlation": {
+      "pairwisePrecision": 0.9962406015037594,
+      "pairwiseRecall": 0.9671532846715328,
+      "pairwiseF1": 0.9814814814814815,
+      "meanAri": 0.6399548532731377,
+      "meanStageCoverage": 0.9333333333333332,
+      "bandAccuracy": 1,
+      "incidentsWithoutAttack": 3
+    }
+  },
+  "scenarios": [
+    {
+      "id": "d01-compromised-admin",
+      "correlation": {
+        "truePairs": 190,
+        "truthPairs": 190,
+        "predictedPairs": 190,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "ari": 1
+      },
+      "incidentScores": {
+        "stageCoverage": 1,
+        "predictedBand": "Critical",
+        "expectedBand": "Critical",
+        "bandCorrect": true,
+        "incidents": 1,
+        "incidentsWithoutAttack": 0
+      },
+      "incidents": [
+        {
+          "eventIds": [
+            "e009",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e020",
+            "e021",
+            "e022",
+            "e023",
+            "e024",
+            "e025",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "stages": [
+            "collection",
+            "credential_access",
+            "exfiltration",
+            "initial_access",
+            "persistence",
+            "privilege_escalation"
+          ],
+          "riskScore": 90,
+          "riskBand": "Critical",
+          "eligible": true
+        }
+      ],
+      "counts": {
+        "events": 44,
+        "malicious": 20,
+        "benign": 24,
+        "decoys": 0,
+        "truePositives": 20,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": 1,
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [
+        {
+          "ruleId": "R001",
+          "severity": 40,
+          "stage": "credential_access",
+          "eventIds": [
+            "e009",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e020",
+            "e021",
+            "e022"
+          ]
+        },
+        {
+          "ruleId": "R002",
+          "severity": 70,
+          "stage": "initial_access",
+          "eventIds": [
+            "e009",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e020",
+            "e021",
+            "e022",
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R004",
+          "severity": 60,
+          "stage": "persistence",
+          "eventIds": [
+            "e024"
+          ]
+        },
+        {
+          "ruleId": "R005",
+          "severity": 65,
+          "stage": "privilege_escalation",
+          "eventIds": [
+            "e025"
+          ]
+        },
+        {
+          "ruleId": "R006",
+          "severity": 55,
+          "stage": "collection",
+          "eventIds": [
+            "e023",
+            "e027"
+          ]
+        },
+        {
+          "ruleId": "R007",
+          "severity": 60,
+          "stage": "exfiltration",
+          "eventIds": [
+            "e029"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 75,
+          "stage": "persistence",
+          "eventIds": [
+            "e023",
+            "e028"
+          ]
+        }
+      ],
+      "ms": 1794
+    },
+    {
+      "id": "d02-token-theft",
+      "correlation": {
+        "truePairs": 6,
+        "truthPairs": 15,
+        "predictedPairs": 6,
+        "precision": 1,
+        "recall": 0.4,
+        "f1": 0.5714285714285715,
+        "ari": 0.5598194130925508
+      },
+      "incidentScores": {
+        "stageCoverage": 0.8,
+        "predictedBand": "Critical",
+        "expectedBand": "Critical",
+        "bandCorrect": true,
+        "incidents": 1,
+        "incidentsWithoutAttack": 0
+      },
+      "incidents": [
+        {
+          "eventIds": [
+            "e011",
+            "e012",
+            "e016",
+            "e017"
+          ],
+          "stages": [
+            "collection",
+            "exfiltration",
+            "initial_access",
+            "persistence"
+          ],
+          "riskScore": 87,
+          "riskBand": "Critical",
+          "eligible": true
+        }
+      ],
+      "counts": {
+        "events": 26,
+        "malicious": 6,
+        "benign": 20,
+        "decoys": 0,
+        "truePositives": 4,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": 1,
+        "recall": 0.6666666666666666,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e011"
+          ]
+        },
+        {
+          "ruleId": "R006",
+          "severity": 55,
+          "stage": "collection",
+          "eventIds": [
+            "e011",
+            "e016"
+          ]
+        },
+        {
+          "ruleId": "R007",
+          "severity": 60,
+          "stage": "exfiltration",
+          "eventIds": [
+            "e017"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 75,
+          "stage": "persistence",
+          "eventIds": [
+            "e011",
+            "e012"
+          ]
+        }
+      ],
+      "ms": 1079
+    },
+    {
+      "id": "d03-benign-lookalikes",
+      "correlation": {
+        "truePairs": 0,
+        "truthPairs": 0,
+        "predictedPairs": 1,
+        "precision": 0,
+        "recall": null,
+        "f1": null,
+        "ari": 0
+      },
+      "incidentScores": {
+        "stageCoverage": null,
+        "predictedBand": null,
+        "expectedBand": null,
+        "bandCorrect": null,
+        "incidents": 2,
+        "incidentsWithoutAttack": 2
+      },
+      "incidents": [
+        {
+          "eventIds": [
+            "e002",
+            "e003"
+          ],
+          "stages": [
+            "persistence",
+            "privilege_escalation"
+          ],
+          "riskScore": 78,
+          "riskBand": "High",
+          "eligible": true
+        },
+        {
+          "eventIds": [
+            "e009"
+          ],
+          "stages": [
+            "persistence"
+          ],
+          "riskScore": 54,
+          "riskBand": "Medium",
+          "eligible": false
+        }
+      ],
+      "counts": {
+        "events": 25,
+        "malicious": 0,
+        "benign": 25,
+        "decoys": 9,
+        "truePositives": 0,
+        "falsePositives": 4,
+        "decoysFlagged": 4,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": 0,
+        "recall": null,
+        "falsePositiveRate": 0.16,
+        "decoyFlagRate": 0.4444444444444444
+      },
+      "alerts": [
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R004",
+          "severity": 60,
+          "stage": "persistence",
+          "eventIds": [
+            "e002"
+          ]
+        },
+        {
+          "ruleId": "R005",
+          "severity": 65,
+          "stage": "privilege_escalation",
+          "eventIds": [
+            "e003"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 50,
+          "stage": "persistence",
+          "eventIds": [
+            "e009"
+          ]
+        }
+      ],
+      "ms": 1231
+    },
+    {
+      "id": "d04-noise-only",
+      "correlation": {
+        "truePairs": 0,
+        "truthPairs": 0,
+        "predictedPairs": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "ari": null
+      },
+      "incidentScores": {
+        "stageCoverage": null,
+        "predictedBand": null,
+        "expectedBand": null,
+        "bandCorrect": null,
+        "incidents": 0,
+        "incidentsWithoutAttack": 0
+      },
+      "incidents": [],
+      "counts": {
+        "events": 62,
+        "malicious": 0,
+        "benign": 62,
+        "decoys": 0,
+        "truePositives": 0,
+        "falsePositives": 0,
+        "decoysFlagged": 0,
+        "baselineFlagged": 0
+      },
+      "scores": {
+        "precision": null,
+        "recall": null,
+        "falsePositiveRate": 0,
+        "decoyFlagRate": null
+      },
+      "alerts": [],
+      "ms": 793
+    },
+    {
+      "id": "d05-concurrent-attacks",
+      "correlation": {
+        "truePairs": 69,
+        "truthPairs": 69,
+        "predictedPairs": 69,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "ari": 1
+      },
+      "incidentScores": {
+        "stageCoverage": 1,
+        "predictedBand": "Critical",
+        "expectedBand": "Critical",
+        "bandCorrect": true,
+        "incidents": 3,
+        "incidentsWithoutAttack": 1
+      },
+      "incidents": [
+        {
+          "eventIds": [
+            "e011",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e020",
+            "e021",
+            "e022",
+            "e024",
+            "e025"
+          ],
+          "stages": [
+            "credential_access"
+          ],
+          "riskScore": 46,
+          "riskBand": "Medium",
+          "eligible": false
+        },
+        {
+          "eventIds": [
+            "e023",
+            "e029",
+            "e031"
+          ],
+          "stages": [
+            "initial_access",
+            "persistence",
+            "privilege_escalation"
+          ],
+          "riskScore": 86,
+          "riskBand": "Critical",
+          "eligible": true
+        },
+        {
+          "eventIds": [
+            "e027"
+          ],
+          "stages": [
+            "persistence"
+          ],
+          "riskScore": 54,
+          "riskBand": "Medium",
+          "eligible": false
+        }
+      ],
+      "counts": {
+        "events": 36,
+        "malicious": 15,
+        "benign": 21,
+        "decoys": 6,
+        "truePositives": 15,
+        "falsePositives": 1,
+        "decoysFlagged": 1,
+        "baselineFlagged": 6
+      },
+      "scores": {
+        "precision": 0.9375,
+        "recall": 1,
+        "falsePositiveRate": 0.047619047619047616,
+        "decoyFlagRate": 0.16666666666666666
+      },
+      "alerts": [
+        {
+          "ruleId": "R001",
+          "severity": 40,
+          "stage": "credential_access",
+          "eventIds": [
+            "e011",
+            "e013",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e020",
+            "e021",
+            "e022",
+            "e024",
+            "e025"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b166"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b167"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b168"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b169"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b170"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "b171"
+          ]
+        },
+        {
+          "ruleId": "R003",
+          "severity": 35,
+          "stage": "initial_access",
+          "eventIds": [
+            "e023"
+          ]
+        },
+        {
+          "ruleId": "R005",
+          "severity": 65,
+          "stage": "privilege_escalation",
+          "eventIds": [
+            "e031"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 75,
+          "stage": "persistence",
+          "eventIds": [
+            "e023",
+            "e029"
+          ]
+        },
+        {
+          "ruleId": "R008",
+          "severity": 50,
+          "stage": "persistence",
+          "eventIds": [
+            "e027"
+          ]
+        }
+      ],
+      "ms": 1282
+    }
+  ]
+}
