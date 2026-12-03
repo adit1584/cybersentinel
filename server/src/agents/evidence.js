@@ -26,7 +26,7 @@ export function sanitize(value, max = 100) {
 
 const stamp = (date) => date.toISOString().slice(0, 19).replace('T', ' ');
 
-function line(alias, group, rules, texts) {
+function line(alias, group, rules, texts, familiarity) {
   const t = group.target;
   const parts = [
     alias,
@@ -34,7 +34,10 @@ function line(alias, group, rules, texts) {
     `${sanitize(group.action)}${group.count > 1 ? ` x${group.count}` : ''}`,
     group.outcome,
     group.user && `actor=${sanitize(group.user)}`,
-    group.ip && `ip=${group.ip}${group.country ? ` (${sanitize(group.country, 20)})` : ''}`,
+    group.ip &&
+      `ip=${group.ip}${group.country ? ` (${sanitize(group.country, 20)})` : ''}${
+        familiarity ? ` [${familiarity}]` : ''
+      }`,
     group.host && `host=${sanitize(group.host)}`,
     t.account && `account=${sanitize(t.account)}`,
     t.role && `role=${sanitize(t.role)}`,
@@ -49,7 +52,36 @@ function line(alias, group, rules, texts) {
   return parts.filter(Boolean).join(' | ').slice(0, MAX_LINE_CHARS);
 }
 
-export function buildCatalogue(events, alerts, maxLines = MAX_EVIDENCE_LINES) {
+// Alerts that say the way into an account looked wrong.
+const LOGIN_RULES = new Set(['R001', 'R002', 'R003']);
+
+export const takeoverSigns = (alerts) => alerts.some((a) => LOGIN_RULES.has(a.ruleId));
+
+/**
+ * What the stored baselines say about an address, as a short note on its evidence line. An address
+ * involved in a login alert is never called usual, even if the baseline has since learned it.
+ */
+function familiarityOf(alerts, baselines) {
+  const flagged = new Set(
+    alerts.filter((a) => LOGIN_RULES.has(a.ruleId)).flatMap((a) => a.entities?.ips ?? []),
+  );
+  const byUser = new Map(baselines.filter((b) => b.baselineReady).map((b) => [b.key, b]));
+  return (user, ip) => {
+    const baseline = byUser.get(user);
+    if (!baseline || !ip || flagged.has(ip)) return null;
+    return baseline.knownIps.includes(ip)
+      ? `usual for ${sanitize(user)}`
+      : `new for ${sanitize(user)}`;
+  };
+}
+
+export function buildCatalogue(
+  events,
+  alerts,
+  { maxLines = MAX_EVIDENCE_LINES, baselines = [] } = {},
+) {
+  const familiarity = familiarityOf(alerts, baselines);
+  const usualIps = new Set();
   const byId = new Map(events.map((e) => [e.eventId, e]));
   const rulesFor = new Map();
   for (const alert of alerts) {
@@ -84,6 +116,8 @@ export function buildCatalogue(events, alerts, maxLines = MAX_EVIDENCE_LINES) {
     const alias = `E${index + 1}`;
     const members = group.eventIds.map((id) => byId.get(id));
     const texts = [...new Set(members.flatMap((e) => e.untrustedText ?? []))].slice(0, 2);
+    const note = familiarity(group.user, group.ip);
+    if (note?.startsWith('usual')) usualIps.add(group.ip);
     items.set(alias, {
       alias,
       kind: 'event',
@@ -93,10 +127,10 @@ export function buildCatalogue(events, alerts, maxLines = MAX_EVIDENCE_LINES) {
       names: new Set(
         members.flatMap((e) => [e.actor?.username, e.target?.account]).filter(Boolean),
       ),
-      line: line(alias, group, rules, texts),
+      line: line(alias, group, rules, texts, note),
     });
   });
-  return { items, omitted };
+  return { items, omitted, usualIps };
 }
 
 export function addChunks(catalogue, chunks) {

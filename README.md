@@ -5,8 +5,9 @@ Spec: `CYBERSENTINEL_SPEC_v2.md` · Status: `progress.md`
 
 **Built so far:** event ingestion (GitHub webhooks, synthetic stream, CSV/JSON upload), rules
 R001–R008, incidents with an attack graph and risk score, runbook search, and the AI investigation
-workflow. **The AI part has not yet been run against a real model.** **Not built yet:** approving
-actions, reports, the model evaluation.
+workflow, tried against a real model on two scenarios. **Not built yet:** approving actions,
+reports, the model evaluation. Treat AI findings and proposed actions as suggestions to check: the
+checking agent is itself a model and has passed a false claim before.
 
 ## Run locally
 

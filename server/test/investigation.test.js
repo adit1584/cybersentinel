@@ -88,6 +88,49 @@ describe('investigation workflow', () => {
     expect(hypotheses[0].rejectReason).toMatch(/order/);
   });
 
+  it('shows the checker what the alert codes mean and both sides of a claimed order', async () => {
+    const ordered = {
+      correlation: (prompt) => {
+        const lines = prompt.split('\n').filter((l) => /^E\d+ \|/.test(l));
+        const [first, second] = lines.map((l) => l.split(' ')[0]);
+        // Cites one event, but claims it came after another.
+        const claim = { claim: 'One step followed another', evidence: [second] };
+        return { narrative: 'n', hypotheses: [{ ...claim, sequence: [first, second] }], gaps: [] };
+      },
+    };
+    const llm = scriptedLlm(ordered);
+    const { investigation } = await run(llm);
+    expect(investigation.findings.find((f) => f.id === 'H1').cited).toEqual(['E2', 'E1']);
+    const check = llm.calls.filter((c) => c.label === 'verification').map((c) => c.user);
+    expect(check[0]).toContain('R003 = Login from a new IP or country');
+    expect(check.join('\n')).toMatch(/Evidence for H1:\n<event_data>\nE2 .*\nE1 /);
+  });
+
+  it('asks a revision only for replacements and ignores extra hypotheses', async () => {
+    const llm = scriptedLlm({
+      correlation: (prompt) => {
+        const [first, second] = prompt
+          .split('\n')
+          .filter((l) => /^E\d+ \|/.test(l))
+          .map((l) => l.split(' ')[0]);
+        const good = { claim: 'Accepted step', evidence: [first] };
+        const bad = { claim: 'Backwards step', evidence: [first], sequence: [second, first] };
+        const extra = { claim: 'A third one', evidence: [second] };
+        return prompt.includes('were rejected')
+          ? { narrative: 'n', hypotheses: [{ ...good, claim: 'Replacement' }, extra], gaps: [] }
+          : { narrative: 'n', hypotheses: [good, bad], gaps: [] };
+      },
+    });
+    const { investigation } = await run(llm);
+    const revision = llm.calls.filter((c) => c.label === 'correlation')[1].user;
+    expect(revision).toContain(
+      'Already accepted (do not repeat or reword these):\n- Accepted step',
+    );
+    expect(
+      investigation.findings.filter((f) => f.source === 'correlation').map((f) => f.claim),
+    ).toEqual(['Accepted step', 'Backwards step', 'Replacement']);
+  });
+
   it('runs verification before risk, and the model cannot change the score', async () => {
     const llm = scriptedLlm();
     const { investigation, incident } = await run(llm);
@@ -124,6 +167,73 @@ describe('investigation workflow', () => {
     ]);
   });
 
+  it('drops a revision that repeats an accepted claim', async () => {
+    const llm = scriptedLlm({
+      correlation: (prompt) => {
+        const [first, second] = prompt
+          .split('\n')
+          .filter((l) => /^E\d+ \|/.test(l))
+          .map((l) => l.split(' ')[0]);
+        const good = { claim: 'Accepted step', evidence: [first] };
+        const bad = { claim: 'Backwards step', evidence: [first], sequence: [second, first] };
+        return prompt.includes('were rejected')
+          ? { narrative: 'n', hypotheses: [{ ...good, claim: 'Accepted step.' }], gaps: [] }
+          : { narrative: 'n', hypotheses: [good, bad], gaps: [] };
+      },
+    });
+    const { investigation } = await run(llm);
+    expect(
+      investigation.findings.filter((f) => f.source === 'correlation').map((f) => f.id),
+    ).toEqual(['H1', 'H2']);
+  });
+
+  it('never keeps an invented contact or an action on something unseen', async () => {
+    const action = (type, target) => ({ type, target, rationale: 'r', findings: ['F1'] });
+    const llm = scriptedLlm({
+      responsePlanning: () => ({
+        actions: [
+          action('notify', 'security-team@example.com'),
+          action('revoke_token', 'prod-master-token'),
+          action('rotate_key', 'deploy-key'),
+        ],
+      }),
+    });
+    const { actions } = await run(llm);
+    expect(actions.map((a) => [a.type, a.params.target]).sort()).toEqual([
+      ['notify', 'security team'],
+      ['rotate_key', 'deploy-key'],
+    ]);
+  });
+
+  it('tells the agents when nothing suggests a takeover, and never blocks a usual address', async () => {
+    const [scenario] = (await loadScenarios('dev')).filter((s) => s.id.startsWith('d03'));
+    await new Ingestor().ingest(
+      [...scenario.baseline_events, ...scenario.events].map((e) => toNormalized(e, scenario.id)),
+    );
+    const incident = (await Incident.find({ 'entities.users': 'erin' }).lean()).sort(
+      (a, b) => b.alertIds.length - a.alertIds.length,
+    )[0];
+    const llm = scriptedLlm({
+      logAnalysis: () => ({
+        findings: [{ claim: 'An admin account was created', evidence: ['E1'] }],
+      }),
+      correlation: () => ({ narrative: 'n', hypotheses: [], gaps: [] }),
+      responsePlanning: () => ({
+        actions: [
+          { type: 'block_ip', target: '198.51.100.15', rationale: 'r', findings: ['F1'] },
+          { type: 'review_permissions', target: 'grace', rationale: 'r', findings: ['F1'] },
+        ],
+      }),
+    });
+    const { actions } = await run(llm, noDocs, incident);
+    expect(actions.map((a) => a.type)).toEqual(['review_permissions']);
+    for (const label of ['logAnalysis', 'correlation', 'responsePlanning']) {
+      const prompt = llm.calls.find((c) => c.label === label).user;
+      expect(prompt).toContain('nothing shows that an account was taken over');
+      expect(prompt).toContain('[usual for erin]');
+    }
+  });
+
   it('records a trace with tokens and completes without any runbooks', async () => {
     const llm = scriptedLlm();
     const { investigation } = await run(llm);
@@ -147,7 +257,7 @@ describe('investigation workflow', () => {
     });
     expect(investigation).toMatchObject({
       modelIds: { text: 'scripted-test-model' },
-      promptVersion: 'p1',
+      promptVersion: 'p4',
     });
     expect(investigation.timeline.length).toBeGreaterThan(0);
     expect(investigation.attackGraph.nodes.length).toBeGreaterThan(0);
@@ -312,7 +422,7 @@ describe('evidence checks', () => {
 
   it('caps the evidence lines, keeping alerted ones', () => {
     const many = Array.from({ length: 80 }, (_, i) => event(`e${i}`, i, `user${i}`, '10.0.0.1'));
-    const capped = buildCatalogue(many, [{ ruleId: 'R001', eventIds: ['e79'] }], 10);
+    const capped = buildCatalogue(many, [{ ruleId: 'R001', eventIds: ['e79'] }], { maxLines: 10 });
     expect(capped.items.size).toBe(10);
     expect(capped.omitted).toBe(70);
     expect([...capped.items.values()].some((i) => i.eventIds.includes('e79'))).toBe(true);
@@ -330,6 +440,18 @@ describe('evidence checks', () => {
     }));
     // About 3,000 tokens at four characters each, inside an 8,000-per-minute budget.
     expect(eventBlock(buildCatalogue(huge, [])).length).toBeLessThan(12_000);
+  });
+
+  it('says whether an address is usual, but never for one behind a login alert', () => {
+    const baselines = [{ key: 'alice', baselineReady: true, knownIps: ['203.0.113.1'] }];
+    const events = [event('a', 1, 'alice', '203.0.113.1'), event('b', 2, 'alice', '203.0.113.2')];
+    const lines = (alerts) =>
+      [...buildCatalogue(events, alerts, { baselines }).items.values()].map((i) => i.line);
+
+    expect(lines([])[0]).toContain('[usual for alice]');
+    expect(lines([])[1]).toContain('[new for alice]');
+    const alert = { ruleId: 'R003', eventIds: ['a'], entities: { ips: ['203.0.113.1'] } };
+    expect(lines([alert])[0]).not.toContain('usual');
   });
 
   it('neutralises tags, separators and line breaks', () => {

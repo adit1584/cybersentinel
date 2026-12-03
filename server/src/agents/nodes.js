@@ -9,6 +9,7 @@ import {
   eventBlock,
   resolve,
   sanitize,
+  takeoverSigns,
 } from './evidence.js';
 import { prompts } from './prompts.js';
 import { schemas } from './schemas.js';
@@ -20,11 +21,15 @@ export const MAX_RETRIES = 1;
 const ask = (llm, label, user, maxTokens) =>
   llm({ label, system: prompts[label], user, schema: schemas[label], maxTokens });
 
+const NO_TAKEOVER =
+  'No alert here concerns a failed or unfamiliar login, so nothing shows that an account was taken over. The activity may be legitimate.';
+
 function alertSummary({ alerts }) {
-  return alerts
+  const lines = alerts
     .slice(0, 20)
-    .map((a) => `${a.ruleId} severity ${a.severity} (${a.stage}): ${a.ruleName}`)
-    .join('\n');
+    .map((a) => `${a.ruleId} severity ${a.severity} (${a.stage}): ${a.ruleName}`);
+  if (!takeoverSigns(alerts)) lines.push(NO_TAKEOVER);
+  return lines.join('\n');
 }
 
 const overview = ({ incident }) =>
@@ -45,7 +50,8 @@ function toFinding(raw, id, source, catalogue, earlier = []) {
     claim: raw.claim,
     confidence: raw.confidence,
     sequence: raw.sequence,
-    ...resolve(catalogue, raw.evidence, earlier),
+    // Events named in a claimed order are evidence too: the checker must see both sides.
+    ...resolve(catalogue, [...raw.evidence, ...raw.sequence], earlier),
     status: 'pending',
   };
 }
@@ -60,6 +66,24 @@ export function labelledFindings({ ctx, findings, logFindings, intelFindings }) 
     ...logFindings.map((f) => ['logAnalysis', f]),
     ...intelFindings.map((f) => ['threatIntel', f]),
   ].map(([source, f], i) => toFinding(f, `F${i + 1}`, source, ctx.catalogue));
+}
+
+/**
+ * A revision that repeats a claim word for word. Same words as a REJECTED claim are allowed when
+ * the citations or order changed, because that can be the correction.
+ */
+function isRepeat(candidate, earlier) {
+  const words = (f) =>
+    f.claim
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  const support = (f) => JSON.stringify([[...f.cited].sort(), f.sequence ?? []]);
+  return earlier.some(
+    (e) =>
+      words(e) === words(candidate) &&
+      (e.status === 'verified' || support(e) === support(candidate)),
+  );
 }
 
 export const nodes = {
@@ -121,8 +145,11 @@ ${eventBlock(ctx.catalogue)}\n${documentBlock(ctx.catalogue)}`,
     const findings = labelledFindings(state);
 
     const rejected = verification.rejectedHypotheses;
+    const accepted = state.hypotheses.filter((h) => h.status === 'verified');
     const retry = rejected.length
-      ? `\nThese earlier hypotheses were rejected. Drop them or reword them so the evidence supports them:\n${rejected
+      ? `\nAlready accepted (do not repeat or reword these):\n${
+          accepted.map((h) => `- ${sanitize(h.claim, 300)}`).join('\n') || '- none'
+        }\nThese hypotheses were rejected. In "hypotheses", return ONLY replacements for them, worded so the cited evidence supports them. Drop any that cannot be supported:\n${rejected
           .map((h) => `- ${sanitize(h.claim, 300)} (reason: ${sanitize(h.rejectReason, 200)})`)
           .join('\n')}`
       : '';
@@ -136,9 +163,13 @@ ${findings.map((f) => `${f.id}: ${sanitize(f.claim, 300)} [${f.cited.join(',')}]
 </event_data>${retry}`,
     );
     const offset = state.hypotheses.length;
-    const hypotheses = result.hypotheses.map((h, i) =>
-      toFinding(h, `H${offset + i + 1}`, 'correlation', ctx.catalogue, findings),
-    );
+    const proposed = rejected.length
+      ? result.hypotheses.slice(0, rejected.length)
+      : result.hypotheses;
+    const hypotheses = proposed
+      .map((h) => toFinding(h, '', 'correlation', ctx.catalogue, findings))
+      .filter((h) => !isRepeat(h, state.hypotheses))
+      .map((h, i) => ({ ...h, id: `H${offset + i + 1}` }));
     return {
       update: {
         findings,
@@ -177,7 +208,15 @@ ${findings.map((f) => `${f.id}: ${sanitize(f.claim, 300)} [${f.cited.join(',')}]
         )
         .join('\n\n');
       try {
-        const { verdicts } = await ask(llm, 'verification', body, 1800);
+        const legend = [...new Map(ctx.alerts.map((a) => [a.ruleId, a.ruleName]))]
+          .map(([id, name]) => `${id} = ${name}`)
+          .join('\n');
+        const { verdicts } = await ask(
+          llm,
+          'verification',
+          `What the alert codes in the evidence mean:\n${legend}\n\n${body}`,
+          1800,
+        );
         const byId = new Map(verdicts.map((v) => [v.id, v]));
         for (const f of batch) {
           const v = byId.get(f.id);
@@ -259,7 +298,12 @@ ${findings.map((f) => `${f.id}: ${sanitize(f.claim, 300)} [${f.cited.join(',')}]
       };
     }
     const user = `Risk score: ${risk.score} (${risk.band}). Breakdown: ${JSON.stringify(risk.breakdown)}
-Confidence: ${confidence.value}%
+Confidence: ${confidence.value}%${
+      takeoverSigns(ctx.alerts)
+        ? ''
+        : `
+${NO_TAKEOVER}`
+    }
 Verified findings:
 <event_data>
 ${verified.map((f) => `${f.id}: ${sanitize(f.claim, 400)}`).join('\n')}
@@ -306,7 +350,7 @@ ${verified.map((f) => `${f.id}: ${sanitize(f.claim, 400)}`).join('\n')}
     const { actions } = await ask(
       llm,
       'responsePlanning',
-      `Verified findings:
+      `Alerts:\n${alertSummary(ctx)}\nVerified findings:
 <event_data>
 ${verified.map((f) => `${f.id}: ${sanitize(f.claim, 400)} [${f.cited.join(',')}]`).join('\n')}
 </event_data>
@@ -329,6 +373,10 @@ Gaps:\n${state.gaps.map((g) => `- ${sanitize(g, 300)}`).join('\n') || '- none st
 export function screenActions(actions, verified, ctx) {
   const byId = new Map(verified.map((f) => [f.id, f]));
   const { users, accounts, ips, hosts } = ctx.incident.entities;
+  const evidenceText = [...ctx.catalogue.items.values()]
+    .filter((i) => i.kind === 'event')
+    .map((i) => i.line.toLowerCase())
+    .join('\n');
   const mustMatch = {
     block_ip: new Set(ips),
     disable_account: new Set([...users, ...accounts]),
@@ -338,11 +386,20 @@ export function screenActions(actions, verified, ctx) {
   const discarded = [];
   for (const action of actions) {
     const findingRefs = action.findings.filter((id) => byId.has(id));
-    const target = action.target.toLowerCase();
+    // There is no contact list, so any address the model gives for a notification is made up.
+    const named = action.type === 'notify' ? 'security team' : action.target.trim();
+    const target = named.toLowerCase();
     let reason = null;
     if (!ACTION_TYPES.includes(action.type)) reason = 'unknown action type';
-    else if (findingRefs.length === 0) reason = 'cites no verified finding';
-    else if (mustMatch[action.type] && !mustMatch[action.type].has(target)) {
+    else if (action.type === 'block_ip' && ctx.catalogue.usualIps.has(target)) {
+      reason = 'this is an address the account normally uses';
+    } else if (findingRefs.length === 0) reason = 'cites no verified finding';
+    else if (
+      action.type !== 'notify' &&
+      (mustMatch[action.type]
+        ? !mustMatch[action.type].has(target)
+        : !target || !evidenceText.includes(target))
+    ) {
       reason = 'target does not appear in this incident';
     }
     if (reason) {
@@ -353,7 +410,7 @@ export function screenActions(actions, verified, ctx) {
       incidentId: ctx.incident.incidentId,
       investigationId: ctx.investigationId,
       type: action.type,
-      params: { target: action.target },
+      params: { target: named },
       rationale: action.rationale,
       findingRefs,
       evidenceRefs: [...new Set(findingRefs.flatMap((id) => byId.get(id).evidenceRefs))].slice(

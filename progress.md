@@ -4,7 +4,7 @@ Source of truth for the build: `CYBERSENTINEL_SPEC_v2.md` (supersedes `CYBERSENT
 Update this file after EVERY completed task. Any new agent: read the v2 spec, then this file, then continue from "Next up".
 
 ## Current status
-- Phase: 3 complete. Phase 4 BUILT, but its exit check is OPEN: never run against a real model (no GROQ_API_KEY). Phase 2 real-GitHub check DEFERRED by the owner (2026-12-03). Phase 5 not started.
+- Phase: 4 complete (exit met with the real model, see limits below). Phase 2 real-GitHub check DEFERRED by the owner (2026-12-03). Phase 5 not started.
 - Tier: 1 (do not start Tier 2/3 until Tier 1 Definition of Done, spec §22)
 - Last updated by: Claude Code
 - Last updated at: 2026-12-03
@@ -79,12 +79,25 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - [x] Job runner + Investigation persistence + SSE progress
 - [x] Incident Detail (Timeline & Graph, Findings, Agent Trace tabs)
 - [x] Exit (scripted model): fake-ID claim rejected; no-docs run completes; cited, verified/rejected findings shown in the UI
-- [ ] Exit (REAL model): a dev multi-stage scenario produces a verified, cited reconstruction. NEEDS GROQ_API_KEY.
+- [x] Exit (REAL model): compromised-admin scenario produced a verified, cited reconstruction (investigation started by API call; the automatic trigger is tested with the scripted model only)
 
 ### Phase 4 verification (2026-12-03)
 - 111 tests passing. Agent tests use a scripted stand-in model that misbehaves on purpose: they test the guard rails, NOT analysis quality.
 - Real, not stubbed: embeddings (all-MiniLM-L6-v2), MongoDB $vectorSearch (expected runbook in top 3 for 5/5 queries), PDF text extraction, browser walk-through of incident pages.
-- Not verified: any real Groq call, real token use, real latency, whether the prompts produce good findings.
+
+### First real-model runs (2026-12-03, openai/gpt-oss-120b, prompts p1 → p4)
+Single runs on two dev scenarios. These are observations, NOT evaluation results.
+- Time 3–5 minutes per investigation, mostly waiting for the 8,000 tokens/minute limit; 11k–19k tokens each.
+- Attack (d01): core facts correct (14 failures, takeover, new admin, secret access, key, 480 MB). Last run: 13 claims verified, 4 rejected.
+- Harmless (d03), p1–p3: proposed disabling the new employee and blocking the admin's own usual address.
+- Harmless (d03), p4: proposed only review_permissions and notify. Risk stayed High 78 (rule false positive).
+- Fixed after these runs: checker did not know alert code meanings (passed "known address" for a foreign IP);
+  events named only in a claimed order were hidden from the checker; revisions duplicated claims; an invented
+  e-mail address as a notify target; no "usual address" facts or proportionality guidance; "Claim H6" ids.
+- Still seen: response plan varies between runs at temperature 0, and the last d01 plan had NO action on the
+  compromised account itself; the checker is inconsistent about "after X" claims; one assessment listed as
+  uncertain something the evidence shows.
+- Not tested with the real model: prompt injection, d02/d04/d05, PDF runbooks.
 
 ## Phase 5 — Evaluation
 - [ ] Conditions B0, B1, A1 (A2 = production)
@@ -107,6 +120,7 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 ## Decisions log
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-03 | Prompts p4: usual/new address notes, "no takeover sign" note, proportionate actions; block_ip on a usual address discarded in code | Real runs recommended disruptive actions on harmless activity (tuned on dev scenarios only) |
 | 2026-12-03 | Fixed quadratic cost during floods (8k-event brute force: 134 → 784 events/s) | Found by measurement; regression test added |
 | 2026-12-03 | Adopted spec v2 (tiers, 4-condition eval, verification-before-risk, max-plus risk, approval outside graph, single code paths) | See spec v2 Appendix A |
 
@@ -136,6 +150,10 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - Synthetic stream offers dev scenarios only, so held-out test scenarios are never seen while building.
 
 ## Known issues / blockers
+- The verification agent is a model and can pass false claims. Phase 5 must measure this with human labels.
+- Proposed actions can miss important steps (e.g. no action on the compromised account). Do not present the list as complete.
+- With AUTO_INVESTIGATE=true every eligible incident spends 11k–19k of the 200k daily free tokens.
+- The "latency" shown in the agent trace includes time waiting for the rate limit.
 - Intermittent crash in the test runner (UNRESOLVED): server/test/api.test.js sometimes kills its worker with exit 0xC0000409 on Windows (6/40 runs on Phase 4 code, 2/30 on Phase 3 code, so it predates Phase 4). No message is printed. The real server did not crash in 4,200 mixed requests. Rerun npm test if it happens; a run with this error proves nothing either way. Lazy-loading the PDF library did not fix it.
 - Free-plan limits (200k tokens/day) will make Phase 5 (4 conditions × ~18 scenarios × 3 runs) take many days, unless the plan is upgraded or the run count reduced.
 - If two incidents merge while one is being investigated, that run's proposed actions can be left on the removed incident.
@@ -145,10 +163,10 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - Clearing the database while the API runs leaves stale detection state; restart the API afterwards.
 - Repo lives inside OneDrive: syncing `node_modules` can cause file-lock errors. Consider moving it or excluding it from sync.
 - Public dataset licence/fit not yet verified (spec §17.2)
-- GROQ_API_KEY not set. Model IDs and free-plan limits have defaults; check them against the account.
+- GROQ_API_KEY is set in .env. The account allows 8,000 tokens/minute; .env still says GROQ_TPM_LIMIT=6000 (slower than needed).
 
 ## Next up
-1. Owner: add GROQ_API_KEY to .env, restart, run the compromised-admin scenario, open the incident (README, "Turn on AI investigation").
-2. Fix whatever the real model run shows (prompts, token budget), then tick the Phase 4 exit.
-3. Owner: one real GitHub webhook delivery (deferred from Phase 2).
-4. Phase 5: baselines B0/B1/A1, judge, injection suite, freeze, test scenarios (ideally written by a second person).
+1. Owner: create an account at http://localhost:5173, run a scenario and review an investigation by hand.
+2. Decide before Phase 5: Groq plan or fewer runs (free limit is about 10–18 investigations a day).
+3. Phase 5: baselines B0/B1/A1, judge, injection suite, freeze, test scenarios (ideally by a second person).
+4. Owner: one real GitHub webhook delivery (deferred from Phase 2).

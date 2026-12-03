@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 // Bump when any prompt changes; it is recorded with every investigation.
-export const PROMPT_VERSION = 'p1';
+export const PROMPT_VERSION = 'p4';
 
 const read = (name) => readFileSync(new URL(`./prompts/${name}.md`, import.meta.url), 'utf8');
 const NAMES = [

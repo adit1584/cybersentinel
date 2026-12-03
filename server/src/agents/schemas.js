@@ -31,7 +31,8 @@ export const schemas = {
   verification: z.object({
     verdicts: list(
       z.object({
-        id: label,
+        // Models sometimes write "Claim H6" rather than "H6".
+        id: label.transform((v) => v.match(/[FH]\d+$/)?.[0] ?? v),
         // Anything unexpected counts as unsupported.
         verdict: z.enum(['yes', 'partial', 'no']).catch('no'),
         reason: text(300).default(''),

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildGraph as buildAttackGraph, groupEvents } from '../correlation/graphBuilder.js';
 import { Action } from '../models/Action.js';
 import { Alert } from '../models/Alert.js';
+import { Entity } from '../models/Entity.js';
 import { Event } from '../models/Event.js';
 import { Incident } from '../models/Incident.js';
 import { Investigation } from '../models/Investigation.js';
@@ -52,7 +53,11 @@ export async function investigate(investigationId, { llm, knowledge, emit }) {
       .limit(MAX_EVENTS)
       .lean(),
   ]);
-  const catalogue = buildCatalogue(events, alerts);
+  const baselines = await Entity.find({
+    type: 'user',
+    key: { $in: incident.entities.users },
+  }).lean();
+  const catalogue = buildCatalogue(events, alerts, { baselines });
   let docsAvailable = false;
   try {
     docsAvailable = Boolean(knowledge) && (await knowledge.available());
