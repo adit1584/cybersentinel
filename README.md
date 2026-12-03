@@ -4,7 +4,9 @@ Agentic, evidence-grounded security monitoring and investigation system.
 Spec: `CYBERSENTINEL_SPEC_v2.md` · Status: `progress.md`
 
 **Built so far:** event ingestion (GitHub webhooks, synthetic stream, CSV/JSON upload), rules
-R001–R008, live dashboard. **Not built yet:** incidents, AI investigation, response, reports.
+R001–R008, incidents with an attack graph and risk score, runbook search, and the AI investigation
+workflow. **The AI part has not yet been run against a real model.** **Not built yet:** approving
+actions, reports, the model evaluation.
 
 ## Run locally
 
@@ -19,6 +21,20 @@ npm run dev      # API on :5000, UI on http://localhost:5173
 
 The first account you create becomes the admin. After that only an admin can add accounts.
 
+## Turn on AI investigation
+
+1. Create an API key at https://console.groq.com.
+2. Put it in `.env` as `GROQ_API_KEY=...` (never commit it, never paste it into chat).
+3. Restart `npm run dev`.
+
+Defaults: `openai/gpt-oss-120b`, and the free-plan limits (30 requests and 8,000 tokens a minute,
+200,000 tokens a day). Because of the per-minute limit, one investigation can take a few minutes.
+Eligible incidents are investigated automatically after 20 quiet seconds
+(`AUTO_INVESTIGATE=false` turns that off). Incident event data is sent to Groq.
+
+Runbook search runs locally. On first start the server downloads a ~23 MB embedding model from
+huggingface.co into `.models/`.
+
 ## Try it
 
 1. **Connectors → Synthetic stream:** pick "Compromised admin account", press Start, then open
@@ -28,7 +44,8 @@ The first account you create becomes the admin. After that only an admin can add
    node scripts/send-github-test-webhook.js --url http://localhost:5000/api/webhooks/github/<id> --secret <secret> --event member
    ```
    Events: `member`, `deploy_key`, `push`, `public`.
-3. **Real GitHub deliveries** need a public address, for example
+3. **Incidents:** open one to see its graph, risk breakdown and, with a key, the findings and agent trace.
+4. **Real GitHub deliveries** need a public address, for example
    `cloudflared tunnel --url http://localhost:5000`. Use the tunnel address plus the connector path
    as the webhook URL, content type `application/json`, and the connector secret. Registration is
    closed once an admin exists, so create your account before opening a tunnel.

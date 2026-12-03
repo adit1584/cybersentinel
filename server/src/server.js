@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { SyntheticStream } from './connectors/syntheticStream.js';
-import { Ingestor } from './pipeline/ingest.js';
 import { createApp } from './app.js';
+import { createServices } from './services.js';
 
 try {
   await connectDb(env.MONGODB_URI);
@@ -12,13 +12,24 @@ try {
   process.exit(1);
 }
 
-const ingestor = new Ingestor();
+const services = createServices();
+const { ingestor, knowledge, runner } = services;
 const synthetic = new SyntheticStream(ingestor);
-const app = createApp({ ingestor, synthetic });
+const app = createApp({ services, synthetic });
 
 // Unique indexes must exist before the first insert, or deduplication would not hold.
 await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 const restored = await ingestor.rehydrate();
+await runner.recover();
+if (!services.llm.configured) {
+  console.log('No GROQ_API_KEY: detection and incidents work; AI investigations are disabled.');
+}
+
+// Loading runbooks may download the embedding model, so it does not delay startup.
+knowledge
+  .seed()
+  .then((added) => added && console.log(`Loaded ${added} runbooks`))
+  .catch((err) => console.error('Could not load runbooks:', err.message));
 
 const server = app.listen(env.PORT, env.HOST, (err) => {
   if (err) {
@@ -32,6 +43,7 @@ const server = app.listen(env.PORT, env.HOST, (err) => {
 
 async function shutdown() {
   synthetic.stop();
+  runner.stop();
   server.close();
   server.closeAllConnections();
   await disconnectDb();

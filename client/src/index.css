@@ -7,3 +7,13 @@
 body {
   @apply bg-slate-950 text-slate-200 antialiased;
 }
+
+/* Dark colours for the attack graph's controls. */
+.react-flow {
+  --xy-controls-button-background-color: #1e293b;
+  --xy-controls-button-background-color-hover: #334155;
+  --xy-controls-button-color: #e2e8f0;
+  --xy-controls-button-color-hover: #fff;
+  --xy-controls-button-border-color: #334155;
+  --xy-attribution-background-color: transparent;
+}

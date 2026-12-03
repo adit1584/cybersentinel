@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { createServices } from '../src/services.js';
 import { signBody } from '../src/connectors/github.js';
 import { Alert } from '../src/models/Alert.js';
 import { Connector } from '../src/models/Connector.js';
@@ -24,7 +25,7 @@ const post = (agent, url) => agent.post(url).set(CSRF);
 beforeAll(async () => {
   await connectTestDb('api');
   ingestor = new Ingestor();
-  app = createApp({ ingestor });
+  app = createApp({ services: createServices({ ingestor }) });
   server = app.listen(0);
   adminAgent = request.agent(server);
   analystAgent = request.agent(server);
@@ -237,6 +238,37 @@ describe('queries and live stream', () => {
     controller.abort();
     expect(text).toContain('event: events');
     expect(text).toContain('sse-1');
+  });
+});
+
+describe('investigation routes', () => {
+  it('require a session', async () => {
+    for (const url of ['/api/documents', '/api/chunks/x', '/api/actions?incidentId=x']) {
+      await request(server).get(url).expect(401);
+    }
+    await post(request(server), '/api/incidents/x/investigate').expect(401);
+    await post(request(server), '/api/evidence/documents').expect(401);
+    await request(server).get('/api/stream/investigations/x').expect(401);
+  });
+
+  it('say plainly that no model is configured', async () => {
+    const status = await analystAgent.get('/api/investigations/status').expect(200);
+    expect(status.body.llmConfigured).toBe(false);
+    const res = await post(analystAgent, '/api/incidents/x/investigate').expect(503);
+    expect(res.body.error.code).toBe('llm_not_configured');
+  });
+
+  it('serve incidents with a timeline and graph, and accept analyst decisions', async () => {
+    const list = await analystAgent.get('/api/incidents').expect(200);
+    const [first] = list.body.incidents;
+    const detail = await analystAgent.get(`/api/incidents/${first.incidentId}`).expect(200);
+    expect(detail.body.timeline.length).toBeGreaterThan(0);
+    expect(detail.body.graph.nodes.length).toBeGreaterThan(0);
+    const patch = (status) =>
+      analystAgent.patch(`/api/incidents/${first.incidentId}`).set(CSRF).send({ status });
+    await patch('false_positive').expect(200);
+    await patch('awaiting_approval').expect(400);
+    await analystAgent.get('/api/incidents/nope').expect(404);
   });
 });
 

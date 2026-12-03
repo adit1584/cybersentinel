@@ -6,6 +6,7 @@ import { validate } from '../middleware/validate.js';
 import { Alert } from '../models/Alert.js';
 import { Event } from '../models/Event.js';
 import { Incident, INCIDENT_STATUSES } from '../models/Incident.js';
+import { Investigation } from '../models/Investigation.js';
 
 const listQuery = z.object({
   status: z.enum(INCIDENT_STATUSES).optional(),
@@ -49,10 +50,18 @@ export function incidentRouter() {
         .lean(),
     ]);
     const timeline = groupEvents(events);
+    const investigations = await Investigation.find(
+      { incidentId: incident.incidentId },
+      { _id: 0, investigationId: 1, status: 1, createdAt: 1 },
+    )
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
     res.json({
       incident: { ...incident, eventCount: incident.eventIds.length, eventIds: undefined },
       alerts,
       timeline,
+      investigations,
       graph: buildGraph(timeline),
       truncated: incident.eventIds.length > events.length,
     });

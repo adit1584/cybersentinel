@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useOutletContext } from 'react-router-dom';
 import GitHubCard from '../components/connectors/GitHubCard.jsx';
+import RunbookCard from '../components/connectors/RunbookCard.jsx';
 import SyntheticCard from '../components/connectors/SyntheticCard.jsx';
 import UploadCard from '../components/connectors/UploadCard.jsx';
 import { ErrorNote } from '../components/ui.jsx';
@@ -23,6 +24,7 @@ export default function Connectors() {
       <GitHubCard connectors={connectors} isAdmin={user.role === 'admin'} />
       <SyntheticCard stats={builtins.synthetic} />
       <UploadCard stats={builtins.upload} />
+      <RunbookCard />
     </div>
   );
 }

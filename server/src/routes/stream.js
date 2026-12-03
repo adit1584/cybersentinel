@@ -10,7 +10,8 @@ const slim = ({ raw: _raw, untrustedText: _text, dedupeHash: _hash, _id, ...even
 export function streamRouter(ingestor) {
   const router = Router();
 
-  router.get('/events', (req, res) => {
+  /** Start a stream; listeners added through `listen` are removed when it closes. */
+  function open(req, res) {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache, no-transform',
@@ -19,27 +20,39 @@ export function streamRouter(ingestor) {
     });
     res.write(': connected\n\n');
 
-    const send = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
-    const onEvents = (events) => send('events', events.slice(-MAX_PER_MESSAGE).map(slim));
-    const onAlerts = (alerts) => send('alerts', alerts.slice(-MAX_PER_MESSAGE));
-    ingestor.bus.on('events', onEvents);
-    ingestor.bus.on('alerts', onAlerts);
-    const onIncidents = (ids) => send('incidents', ids);
-    ingestor.bus.on('incidents', onIncidents);
-
+    const listeners = [];
     const heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
     // The stream must not outlive the session that opened it.
     const expiry = setTimeout(
       () => res.end(),
       Math.min(Math.max(0, req.user.exp * 1000 - Date.now()), MAX_TIMEOUT),
     );
-
     res.on('close', () => {
       clearInterval(heartbeat);
       clearTimeout(expiry);
-      ingestor.bus.off('events', onEvents);
-      ingestor.bus.off('alerts', onAlerts);
-      ingestor.bus.off('incidents', onIncidents);
+      for (const [name, handler] of listeners) ingestor.bus.off(name, handler);
+    });
+    return {
+      send: (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`),
+      listen: (name, handler) => {
+        listeners.push([name, handler]);
+        ingestor.bus.on(name, handler);
+      },
+    };
+  }
+
+  router.get('/events', (req, res) => {
+    const { send, listen } = open(req, res);
+    listen('events', (events) => send('events', events.slice(-MAX_PER_MESSAGE).map(slim)));
+    listen('alerts', (alerts) => send('alerts', alerts.slice(-MAX_PER_MESSAGE)));
+    listen('incidents', (ids) => send('incidents', ids));
+    listen('investigation', (progress) => send('investigation', progress));
+  });
+
+  router.get('/investigations/:id', (req, res) => {
+    const { send, listen } = open(req, res);
+    listen('investigation', (progress) => {
+      if (progress.investigationId === req.params.id) send('progress', progress);
     });
   });
 

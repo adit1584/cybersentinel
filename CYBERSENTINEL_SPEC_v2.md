@@ -411,7 +411,7 @@ The breakdown lists the counts and the rejection reasons. The UI shows confidenc
 
 ## 12. RAG Subsystem
 
-- **Ingestion:** PDF/MD/TXT → text → chunks of about 500 tokens with 80 overlap (page numbers kept) → Transformers.js embeddings → `Chunk` documents.
+- **Ingestion:** PDF/MD/TXT → text → chunks of about 150 words with 30 overlap (page numbers kept; the embedding model reads at most 256 tokens) → Transformers.js embeddings → `Chunk` documents.
 - **Index:** `chunk_embedding_index` on `embedding`, 384 dims, cosine. Created by a startup/seed script, so dev (atlas-local) and prod (Atlas) run the same `$vectorSearch` code. No `$text` fallback and no in-Node cosine.
 - **Retrieval:** top-k 5, optional `docId` filter. Returns `chunkId`, `docId`, `page`, `score`, `text`. Agents cite `chunk:<chunkId>`.
 - **Seed corpus (4–6 docs):** brute force, compromised admin account, GitHub token leak, data exfiltration, cloud key misuse, and a general IR guideline. Write them yourself or use public-domain guidance (e.g. NIST SP 800-61, CISA playbooks), and record the source of each in `data/runbooks/SOURCES.md`.

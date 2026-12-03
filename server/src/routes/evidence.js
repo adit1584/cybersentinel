@@ -24,7 +24,7 @@ function rowsFrom(req) {
   return parseFile(req.file.buffer, req.file.originalname);
 }
 
-export function evidenceRouter(ingestor) {
+export function evidenceRouter(ingestor, knowledge) {
   const router = Router();
 
   router.post('/events/preview', upload.single('file'), (req, res) => {
@@ -58,6 +58,16 @@ export function evidenceRouter(ingestor) {
       invalid: result.invalid.slice(0, 20).map((i) => ({ row: i.index + 1, message: i.message })),
       alerts: result.alerts.length,
     });
+  });
+
+  router.post('/documents', upload.single('file'), async (req, res) => {
+    if (!req.file) throw new AppError(400, 'no_file', 'Attach a file in the "file" field');
+    const { document, duplicate } = await knowledge.add({
+      filename: req.file.originalname,
+      buffer: req.file.buffer,
+      uploadedBy: req.user.email,
+    });
+    res.status(duplicate ? 200 : 201).json({ document, duplicate });
   });
 
   return router;

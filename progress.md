@@ -4,7 +4,7 @@ Source of truth for the build: `CYBERSENTINEL_SPEC_v2.md` (supersedes `CYBERSENT
 Update this file after EVERY completed task. Any new agent: read the v2 spec, then this file, then continue from "Next up".
 
 ## Current status
-- Phase: 3 complete; Phase 4 in progress. Phase 2 real-GitHub check DEFERRED by the owner (2026-12-03).
+- Phase: 3 complete. Phase 4 BUILT, but its exit check is OPEN: never run against a real model (no GROQ_API_KEY). Phase 2 real-GitHub check DEFERRED by the owner (2026-12-03). Phase 5 not started.
 - Tier: 1 (do not start Tier 2/3 until Tier 1 Definition of Done, spec §22)
 - Last updated by: Claude Code
 - Last updated at: 2026-12-03
@@ -73,12 +73,18 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - d02 grouping recall is low because the two events needing R009 (Tier 2) are not flagged.
 
 ## Phase 4 — Agents + RAG
-- [ ] llmClient (limiter, retry, JSON, logging, dev cache off in EVAL_MODE)
-- [ ] RAG (chunk, embed, index script, retriever, seed runbooks + SOURCES.md)
-- [ ] Prompts + Zod schemas + nodes (master, logAnalysis, threatIntel, correlation, verification, riskAssessment, responsePlanning)
-- [ ] Job runner + Investigation persistence + SSE progress
-- [ ] Incident Detail (Timeline & Graph, Findings, Agent Trace tabs)
-- [ ] Exit: verified, cited reconstruction in UI; fake-ID claim rejected; no-docs run completes
+- [x] llmClient (limiter, retry, JSON, logging, dev cache off in EVAL_MODE)
+- [x] RAG (chunk, embed, index script, retriever, seed runbooks + SOURCES.md)
+- [x] Prompts + Zod schemas + nodes (master, logAnalysis, threatIntel, correlation, verification, riskAssessment, responsePlanning)
+- [x] Job runner + Investigation persistence + SSE progress
+- [x] Incident Detail (Timeline & Graph, Findings, Agent Trace tabs)
+- [x] Exit (scripted model): fake-ID claim rejected; no-docs run completes; cited, verified/rejected findings shown in the UI
+- [ ] Exit (REAL model): a dev multi-stage scenario produces a verified, cited reconstruction. NEEDS GROQ_API_KEY.
+
+### Phase 4 verification (2026-12-03)
+- 111 tests passing. Agent tests use a scripted stand-in model that misbehaves on purpose: they test the guard rails, NOT analysis quality.
+- Real, not stubbed: embeddings (all-MiniLM-L6-v2), MongoDB $vectorSearch (expected runbook in top 3 for 5/5 queries), PDF text extraction, browser walk-through of incident pages.
+- Not verified: any real Groq call, real token use, real latency, whether the prompts produce good findings.
 
 ## Phase 5 — Evaluation
 - [ ] Conditions B0, B1, A1 (A2 = production)
@@ -119,18 +125,30 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - Timestamps more than 10 minutes in the future are rejected.
 - Risk velocity compares against max(user baseline, 1 event/min); without a floor any activity saturated it (config/risk.json).
 - A target account and a username share one key namespace, so a newly created account links to its later activity.
+- Runbook chunks are ~150 words (spec said 500 tokens; the embedding model truncates at 256).
+- Models: openai/gpt-oss-120b (judge: gpt-oss-20b). The Llama models on Groq were shut down in August 2026.
+- The model cites short labels (E1, C1); the server maps them to ids. Identical consecutive events share one label.
+- "partial" verdicts are rejected. The 60 s timeout applies to each model request, not to time waiting for rate-limit room.
+- Auto-investigation waits for 20 s without new alerts (INVESTIGATION_SETTLE_SECONDS) and never re-runs by itself.
+- Actions aimed at an account, address or host absent from the incident are discarded.
+- Prompt limits: 35 evidence lines of ≤ 320 characters; verification in batches of 5.
+- Model download prefers IPv4 (the IPv6 route to huggingface.co resets on the owner's network); cached in .models/.
 - Synthetic stream offers dev scenarios only, so held-out test scenarios are never seen while building.
 
 ## Known issues / blockers
+- Intermittent crash in the test runner (UNRESOLVED): server/test/api.test.js sometimes kills its worker with exit 0xC0000409 on Windows (6/40 runs on Phase 4 code, 2/30 on Phase 3 code, so it predates Phase 4). No message is printed. The real server did not crash in 4,200 mixed requests. Rerun npm test if it happens; a run with this error proves nothing either way. Lazy-loading the PDF library did not fix it.
+- Free-plan limits (200k tokens/day) will make Phase 5 (4 conditions × ~18 scenarios × 3 runs) take many days, unless the plan is upgraded or the run count reduced.
+- If two incidents merge while one is being investigated, that run's proposed actions can be left on the removed incident.
 - Replaying a scenario again within minutes adds to the earlier run's alerts (counts double), because both end "now". Needs a "reset synthetic data" action before the demo (Phase 6).
 - Baseline limitation: a stolen-password login that raises only R003 teaches that IP after one alert.
 - Events arriving out of order across batches are not re-evaluated (e.g. failures delivered after the success).
 - Clearing the database while the API runs leaves stale detection state; restart the API afterwards.
 - Repo lives inside OneDrive: syncing `node_modules` can cause file-lock errors. Consider moving it or excluding it from sync.
 - Public dataset licence/fit not yet verified (spec §17.2)
-- Groq model IDs and rate limits not yet chosen (fill GROQ_TEXT_MODEL, EVAL_JUDGE_MODEL, GROQ_*_LIMIT)
+- GROQ_API_KEY not set. Model IDs and free-plan limits have defaults; check them against the account.
 
 ## Next up
-1. Owner: deliver one real GitHub webhook (README, "Try it" step 3) or agree to defer that check.
-2. Phase 3: correlation, kill chain, attack graph, risk + confidence, Incidents page.
-3. Before Phase 4, owner: Groq API key and model IDs (GROQ_TEXT_MODEL, EVAL_JUDGE_MODEL, rate limits) in .env.
+1. Owner: add GROQ_API_KEY to .env, restart, run the compromised-admin scenario, open the incident (README, "Turn on AI investigation").
+2. Fix whatever the real model run shows (prompts, token budget), then tick the Phase 4 exit.
+3. Owner: one real GitHub webhook delivery (deferred from Phase 2).
+4. Phase 5: baselines B0/B1/A1, judge, injection suite, freeze, test scenarios (ideally written by a second person).

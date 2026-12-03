@@ -8,6 +8,9 @@
     "start": "node src/server.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@langchain/core": "^1.5.1",
+    "@langchain/langgraph": "^1.7.7",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -20,6 +23,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
     "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5",
     "zod": "^4.6.7"
   }
 }

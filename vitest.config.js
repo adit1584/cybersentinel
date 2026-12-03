@@ -7,6 +7,9 @@ export default defineConfig({
     // Test-only values; integration tests need `npm run db:up`.
     env: {
       NODE_ENV: 'test',
+      // Set (even empty) so .env cannot supply a real key: tests must never call the model.
+      GROQ_API_KEY: '',
+      AUTO_INVESTIGATE: 'false',
       JWT_SECRET: 'test-only-jwt-secret-0123456789abcdef0123456789abcdef',
       ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
     },

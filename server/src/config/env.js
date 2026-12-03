@@ -21,13 +21,27 @@ const schema = z.object({
   ENCRYPTION_KEY: z.string().refine((v) => Buffer.from(v, 'base64').length === 32, {
     message: 'ENCRYPTION_KEY must be 32 bytes, base64 encoded (run `npm run setup`)',
   }),
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_TEXT_MODEL: z.string().default('openai/gpt-oss-120b'),
+  GROQ_RPM_LIMIT: z.coerce.number().int().positive().default(30),
+  GROQ_TPM_LIMIT: z.coerce.number().int().positive().default(8000),
+  LLM_TEMPERATURE: z.coerce.number().min(0).max(2).default(0),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+  LLM_DEV_CACHE: boolean.default(false),
+  EVAL_MODE: boolean.default(false),
+  EMBEDDING_MODEL: z.string().default('Xenova/all-MiniLM-L6-v2'),
+  JOB_CONCURRENCY: z.coerce.number().int().min(1).max(4).default(1),
+  AUTO_INVESTIGATE: boolean.default(true),
+  INVESTIGATION_SETTLE_SECONDS: z.coerce.number().min(0).max(600).default(20),
   SIMULATION_MODE: z
     .literal('true', { message: 'SIMULATION_MODE=true is the only supported value' })
     .default('true'),
 });
 
 // Treat `KEY=` (empty) the same as unset so defaults apply.
-const present = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ''));
+const present = Object.fromEntries(
+  Object.entries(process.env).filter(([, v]) => v !== '' && !v.startsWith('#')),
+);
 const parsed = schema.safeParse(present);
 
 if (!parsed.success) {

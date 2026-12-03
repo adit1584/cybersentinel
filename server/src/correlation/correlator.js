@@ -2,10 +2,12 @@
 // Holds no state of its own: everything is read from the database, so restarts are harmless.
 import detectionConfig from '../config/detection.json' with { type: 'json' };
 import defaultConfig from '../config/correlation.json' with { type: 'json' };
+import { Action } from '../models/Action.js';
 import { Alert } from '../models/Alert.js';
 import { Entity } from '../models/Entity.js';
 import { Event } from '../models/Event.js';
 import { CLOSED_STATUSES, Incident } from '../models/Incident.js';
+import { Investigation } from '../models/Investigation.js';
 import { riskScore } from '../scoring/riskScore.js';
 import { classify, keysOf, sharesEnough } from './entityKeys.js';
 
@@ -133,6 +135,15 @@ export class Correlator {
     );
     const related = (other.relatedIncidentIds ?? []).filter((id) => id !== target.incidentId);
     if (related.length) await this.#link(target.incidentId, related);
+    const moved = { $set: { incidentId: target.incidentId } };
+    await Investigation.updateMany({ incidentId: other.incidentId }, moved);
+    await Action.updateMany({ incidentId: other.incidentId }, moved);
+    if (other.investigationId && !target.investigationId) {
+      await Incident.updateOne(
+        { incidentId: target.incidentId },
+        { investigationId: other.investigationId, newEvidence: true },
+      );
+    }
     await Incident.deleteOne({ incidentId: other.incidentId });
     await Incident.updateMany(
       { relatedIncidentIds: other.incidentId },

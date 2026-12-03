@@ -3,3 +3,4 @@ package-lock.json
 eval/results
 data/scenarios
 client/dist
+.models
