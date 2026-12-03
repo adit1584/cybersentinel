@@ -200,6 +200,17 @@ export class Ingestor {
     }
   }
 
+  /** Change detection thresholds; windows are rebuilt because their length may have changed. */
+  applyConfig(config) {
+    const run = this.#queue.then(async () => {
+      this.config = config;
+      this.engine = new DetectionEngine(config);
+      await this.rehydrate();
+    });
+    this.#queue = run.catch(() => {});
+    return run;
+  }
+
   /**
    * Remove everything the synthetic stream produced, including incidents built from it, so a demo
    * can be run again without the earlier run counting towards the same alerts.

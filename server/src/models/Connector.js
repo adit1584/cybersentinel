@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const connectorSchema = new mongoose.Schema(
   {
-    type: { type: String, enum: ['github'], required: true },
+    type: { type: String, enum: ['github', 'webhook'], required: true },
     name: { type: String, required: true, maxlength: 80 },
     status: { type: String, enum: ['active', 'disabled'], default: 'active' },
     config: { type: mongoose.Schema.Types.Mixed, default: {} },

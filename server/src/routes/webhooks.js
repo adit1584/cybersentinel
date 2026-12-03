@@ -2,6 +2,7 @@ import express, { Router } from 'express';
 import mongoose from 'mongoose';
 import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
+import { genericWebhook } from '../connectors/genericWebhook.js';
 import { github } from '../connectors/github.js';
 import { AppError } from '../middleware/error.js';
 import { Connector } from '../models/Connector.js';
@@ -54,6 +55,41 @@ export function webhookRouter(ingestor) {
 
       const events = github.normalize(payload ?? {}, { event, delivery, connectorId });
       if (events.length === 0) return res.status(202).json({ ignored: true });
+      const { inserted, duplicates, invalid } = await ingestor.ingest(events);
+      res.status(202).json({ inserted, duplicates, invalid: invalid.length });
+    },
+  );
+
+  router.post(
+    '/generic/:connectorId',
+    express.raw({ type: () => true, limit: '1mb' }),
+    async (req, res) => {
+      const { connectorId } = req.params;
+      const connector =
+        mongoose.isValidObjectId(connectorId) &&
+        (await Connector.findById(connectorId).select('+webhookSecretEnc').lean());
+      if (!connector || connector.type !== 'webhook' || connector.status !== 'active') {
+        throw new AppError(404, 'unknown_connector', 'No active webhook connector at this URL');
+      }
+      const secret = decrypt(connector.webhookSecretEnc, env.ENCRYPTION_KEY);
+      if (!Buffer.isBuffer(req.body) || !genericWebhook.verifyRequest(req, secret)) {
+        throw new AppError(401, 'bad_signature', 'Signature verification failed');
+      }
+      let payload;
+      try {
+        payload = JSON.parse(req.body.toString('utf8'));
+      } catch {
+        throw new AppError(400, 'invalid_json', 'Request body is not valid JSON');
+      }
+      const delivery = req.get('x-cs-delivery');
+      if (delivery && delivery.length > 100) {
+        throw new AppError(400, 'bad_delivery_id', 'Delivery id is too long');
+      }
+      const events = genericWebhook.normalize(payload, {
+        mapping: connector.config?.mapping ?? {},
+        connectorId,
+        delivery,
+      });
       const { inserted, duplicates, invalid } = await ingestor.ingest(events);
       res.status(202).json({ inserted, duplicates, invalid: invalid.length });
     },

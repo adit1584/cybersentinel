@@ -4,6 +4,8 @@ import { connectDb, disconnectDb } from './config/db.js';
 import { SyntheticStream } from './connectors/syntheticStream.js';
 import { createApp } from './app.js';
 import { createServices } from './services.js';
+import { withOverrides } from './config/thresholds.js';
+import { Setting } from './models/Setting.js';
 
 try {
   await connectDb(env.MONGODB_URI);
@@ -19,6 +21,8 @@ const app = createApp({ services, synthetic });
 
 // Unique indexes must exist before the first insert, or deduplication would not hold.
 await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
+const saved = await Setting.findOne({ key: 'detection' }).lean();
+if (saved) await ingestor.applyConfig(withOverrides(saved.value));
 const restored = await ingestor.rehydrate();
 await runner.recover();
 if (!services.llm.configured) {

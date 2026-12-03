@@ -189,3 +189,37 @@ describe('floods', () => {
     expect(writtenBack).toBe(20_000);
   });
 });
+
+describe('R009 to R012', () => {
+  it('R009 flags public repositories and disabled protection with the right stage', () => {
+    expect(run([ev(0, 'repo_made_public')]).R009).toMatchObject({
+      severity: 60,
+      stage: 'exfiltration',
+    });
+    expect(run([ev(0, 'protection_disabled')]).R009.stage).toBe('defense_evasion');
+  });
+
+  it('R010 flags a known bad address, staged by what it did', () => {
+    const alert = run([ev(0, 'data_transfer', { tags: ['known_bad_ip'] })]).R010;
+    expect(alert).toMatchObject({ severity: 85, stage: 'exfiltration' });
+    expect(run([ev(0, 'code_push')]).R010).toBeUndefined();
+  });
+
+  it('R011 flags hours the user has never been active near, only with a ready baseline', () => {
+    const baseline = readyBaseline(); // all history at 10:00 UTC
+    expect(run([ev(12 * 3600, 'code_push')], { baseline }).R011.severity).toBe(25);
+    expect(run([ev(3600, 'code_push')], { baseline }).R011).toBeUndefined();
+    expect(
+      run([ev(12 * 3600, 'code_push')], { baseline: emptyBaseline('alice') }).R011,
+    ).toBeUndefined();
+  });
+
+  it('R012 flags travel faster than a flight, not a nearby or slow change', () => {
+    const baseline = { ...emptyBaseline('alice'), lastGeo: { lat: 19, lon: 72.8, at: at(0) } };
+    const login = (seconds, lat, lon) =>
+      ev(seconds, 'login_success', { network: { srcIp: '1.1.1.1', geo: { lat, lon } } });
+    expect(run([login(3600, 51.5, 0)], { baseline }).R012.severity).toBe(75);
+    expect(run([login(48 * 3600, 51.5, 0)], { baseline }).R012).toBeUndefined();
+    expect(run([login(60, 18.5, 73.8)], { baseline }).R012).toBeUndefined();
+  });
+});

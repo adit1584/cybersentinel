@@ -5,6 +5,7 @@ import { validate } from '../middleware/validate.js';
 import { Incident } from '../models/Incident.js';
 import { Report } from '../models/Report.js';
 import { buildReport } from '../reports/generator.js';
+import { renderPdf } from '../reports/pdf.js';
 
 const listQuery = z.object({ incidentId: z.string().max(64).optional() });
 
@@ -46,6 +47,10 @@ export function reportRouter() {
 
   router.get('/:reportId/download', async (req, res) => {
     const report = await find(req.params.reportId);
+    if (req.query.format === 'pdf') {
+      res.attachment(`incident-${report.incidentId.slice(0, 8)}.pdf`).type('application/pdf');
+      return renderPdf(report.content, res);
+    }
     res
       .attachment(`incident-${report.incidentId.slice(0, 8)}.md`)
       .type('text/markdown')

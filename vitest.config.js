@@ -13,6 +13,8 @@ export default defineConfig({
       JWT_SECRET: 'test-only-jwt-secret-0123456789abcdef0123456789abcdef',
       ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
     },
+    // One file at a time: they share one small database server.
+    fileParallelism: false,
     testTimeout: 30000,
     hookTimeout: 60000,
   },

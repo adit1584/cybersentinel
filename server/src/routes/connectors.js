@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { github } from '../connectors/github.js';
+import { MAPPABLE_FIELDS } from '../connectors/upload.js';
 import { requireRole } from '../middleware/auth.js';
 import { AppError } from '../middleware/error.js';
 import { validate } from '../middleware/validate.js';
@@ -11,10 +12,14 @@ import { Connector } from '../models/Connector.js';
 import { Event } from '../models/Event.js';
 import { encrypt } from '../utils/crypto.js';
 
-const createBody = z.strictObject({
-  type: z.literal('github'),
-  name: z.string().trim().min(1).max(80),
-});
+const name = z.string().trim().min(1).max(80);
+const mapping = z
+  .partialRecord(z.enum(MAPPABLE_FIELDS), z.string().min(1).max(200))
+  .refine((m) => m.timestamp && m.action, 'mapping needs timestamp and action');
+const createBody = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('github'), name }),
+  z.strictObject({ type: z.literal('webhook'), name, mapping }),
+]);
 const patchBody = z.strictObject({ status: z.enum(['active', 'disabled']) });
 const BUILTINS = ['synthetic', 'upload'];
 
@@ -26,7 +31,8 @@ const view = (c, eventsLastHour = 0) => ({
   lastEventAt: c.lastEventAt ?? null,
   eventCount: c.eventCount ?? 0,
   eventsLastHour,
-  webhookPath: `/api/webhooks/github/${c._id}`,
+  webhookPath: `/api/webhooks/${c.type === 'github' ? 'github' : 'generic'}/${c._id}`,
+  mapping: c.config?.mapping ?? null,
 });
 
 async function find(id) {
@@ -73,8 +79,10 @@ export function connectorRouter(ingestor) {
 
   router.post('/', requireRole('admin'), validate(createBody), async (req, res) => {
     const secret = randomBytes(32).toString('hex');
+    const { mapping: fields, ...body } = req.valid.body;
     const connector = await Connector.create({
-      ...req.valid.body,
+      ...body,
+      config: fields ? { mapping: fields } : {},
       webhookSecretEnc: encrypt(secret, env.ENCRYPTION_KEY),
       createdBy: req.user.id,
     });
@@ -99,6 +107,9 @@ export function connectorRouter(ingestor) {
   // Sends a sample event through the same normalize + ingest path as a real delivery.
   router.post('/:id/test', requireRole('admin'), async (req, res) => {
     const connector = await find(req.params.id);
+    if (connector.type !== 'github') {
+      throw new AppError(400, 'unsupported', 'Sample events are only available for GitHub');
+    }
     if (connector.status !== 'active') {
       throw new AppError(409, 'disabled', 'Enable the connector first');
     }

@@ -15,6 +15,7 @@ export function emptyBaseline(key, type = 'user') {
     bytesOutSum: 0,
     bytesOutCount: 0,
     baselineReady: false,
+    lastGeo: null,
   };
 }
 
@@ -40,6 +41,12 @@ export function learn(baseline, event, config, { flagged }) {
   if (event.outcome === 'success') {
     remember(baseline.knownIps, event.network?.srcIp);
     remember(baseline.knownCountries, event.network?.geo?.country);
+  }
+  const geo = event.network?.geo;
+  if (event.action === 'login_success' && geo?.lat != null) {
+    if (!baseline.lastGeo || at > baseline.lastGeo.at) {
+      baseline.lastGeo = { lat: geo.lat, lon: geo.lon, at };
+    }
   }
   if (event.network?.bytesOut !== undefined && event.network?.bytesOut !== null) {
     baseline.bytesOutSum += event.network.bytesOut;

@@ -71,6 +71,7 @@ export class DetectionEngine {
     for (const rule of rules) {
       const hit = rule.evaluate(event, ctx);
       if (!hit) continue;
+      if ('stage' in hit && !hit.stage) delete hit.stage;
       if (hit.tag) {
         tags.push(hit.tag);
         continue;
@@ -87,7 +88,7 @@ export class DetectionEngine {
     return { alerts, changes, tags };
   }
 
-  #raise(rule, event, { key, evidence, severity = rule.severity }) {
+  #raise(rule, event, { key, evidence, severity = rule.severity, stage = rule.stage }) {
     const dedupeKey = `${rule.id}:${key}`;
     const mergeMs = rule.mergeMinutes * 60_000;
     const times = evidence.map((e) => e.timestamp.getTime());
@@ -105,7 +106,7 @@ export class DetectionEngine {
         ruleId: rule.id,
         ruleName: rule.name,
         severity,
-        stage: rule.stage,
+        stage,
         mitre: rule.mitre,
         dedupeKey,
         eventIds: [],

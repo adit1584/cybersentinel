@@ -12,7 +12,7 @@ import { Incident } from '../../server/src/models/Incident.js';
 import { Ingestor } from '../../server/src/pipeline/ingest.js';
 import { toNormalized } from '../../server/src/scenarios/loader.js';
 
-export const ENGINE = 'rules R001-R008 + correlation via the ingest pipeline';
+export const ENGINE = 'rules R001-R012 + correlation via the ingest pipeline';
 
 // The name is fixed on purpose: this database is dropped before every scenario.
 const host = process.env.EVAL_MONGODB_HOST ?? 'mongodb://127.0.0.1:27017';

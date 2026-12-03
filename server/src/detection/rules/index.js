@@ -158,6 +158,95 @@ const R008 = {
   },
 };
 
+const R009 = {
+  id: 'R009',
+  name: 'Repository made public or branch protection disabled',
+  severity: 60,
+  stage: 'exfiltration',
+  mitre: ['T1567', 'T1562'],
+  mergeMinutes: 10,
+  evaluate(event) {
+    if (!['repo_made_public', 'protection_disabled'].includes(event.action)) return null;
+    if (event.outcome === 'failure') return null;
+    return {
+      key: userKey(event) ?? `repo:${event.target?.repo ?? 'unknown'}`,
+      evidence: [event],
+      ...(event.action === 'protection_disabled' && { stage: 'defense_evasion' }),
+    };
+  },
+};
+
+const STAGE_OF_ACTION = {
+  login_failed: 'credential_access',
+  data_transfer: 'exfiltration',
+  resource_access: 'collection',
+  repo_clone: 'collection',
+  key_created: 'persistence',
+  token_created: 'persistence',
+};
+
+const R010 = {
+  id: 'R010',
+  name: 'Known bad address',
+  severity: 85,
+  stage: 'initial_access',
+  mitre: ['T1078'],
+  mergeMinutes: 10,
+  evaluate(event) {
+    if (!event.tags?.includes('known_bad_ip')) return null;
+    return {
+      key: ipKey(event) ?? userKey(event) ?? `source:${event.source}`,
+      evidence: [event],
+      stage: STAGE_OF_ACTION[event.action] ?? 'initial_access',
+    };
+  },
+};
+
+const R011 = {
+  id: 'R011',
+  name: "Activity outside the user's usual hours",
+  severity: 25,
+  stage: 'initial_access',
+  mitre: ['T1078'],
+  mergeMinutes: 60,
+  evaluate(event, ctx) {
+    if (event.actor?.isBot || !event.actor?.username || !ctx.baseline?.baselineReady) return null;
+    const hour = event.timestamp.getUTCHours();
+    const { toleranceHours } = ctx.config.rules.R011;
+    for (let d = -toleranceHours; d <= toleranceHours; d += 1) {
+      if (ctx.baseline.hourHistogram[(hour + d + 24) % 24] > 0) return null;
+    }
+    return { key: userKey(event), evidence: [event], stage: STAGE_OF_ACTION[event.action] };
+  },
+};
+
+function distanceKm(a, b) {
+  const rad = (d) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+const R012 = {
+  id: 'R012',
+  name: 'Impossible travel between logins',
+  severity: 75,
+  stage: 'initial_access',
+  mitre: ['T1078'],
+  mergeMinutes: 60,
+  evaluate(event, ctx) {
+    const geo = event.network?.geo;
+    const last = ctx.baseline?.lastGeo;
+    if (event.action !== 'login_success' || geo?.lat == null || last?.lat == null) return null;
+    const hours = (event.timestamp - last.at) / 3_600_000;
+    const km = distanceKm(last, geo);
+    const { maxKmh, minKm } = ctx.config.rules.R012;
+    if (hours <= 0 || km < minKm || km / hours <= maxKmh) return null;
+    return { key: userKey(event), evidence: [event] };
+  },
+};
+
 // Order matters: login rules run before the rules that depend on a suspicious login.
-export const rules = [R001, R002, R003, R004, R005, R006, R007, R008];
-export const SUSPICIOUS_LOGIN_RULES = new Set(['R002', 'R003']);
+export const rules = [R001, R002, R003, R012, R004, R005, R006, R007, R008, R009, R010, R011];
+export const SUSPICIOUS_LOGIN_RULES = new Set(['R002', 'R003', 'R012']);

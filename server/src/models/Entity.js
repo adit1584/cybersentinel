@@ -14,6 +14,7 @@ const entitySchema = new mongoose.Schema(
     bytesOutSum: { type: Number, default: 0 },
     bytesOutCount: { type: Number, default: 0 },
     baselineReady: { type: Boolean, default: false },
+    lastGeo: { type: mongoose.Schema.Types.Mixed, default: null },
   },
   { versionKey: false },
 );

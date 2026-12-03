@@ -18,6 +18,10 @@
     "R005": {},
     "R006": { "windowMinutes": 15 },
     "R007": { "multiplier": 5, "absoluteBytes": 100000000, "minBytes": 5000000, "minSamples": 5 },
-    "R008": { "windowMinutes": 60, "elevatedSeverity": 75 }
+    "R008": { "windowMinutes": 60, "elevatedSeverity": 75 },
+    "R009": {},
+    "R010": {},
+    "R011": { "toleranceHours": 2 },
+    "R012": { "maxKmh": 900, "minKm": 500 }
   }
 }

@@ -53,7 +53,7 @@ function line(alias, group, rules, texts, familiarity) {
 }
 
 // Alerts that say the way into an account looked wrong.
-const LOGIN_RULES = new Set(['R001', 'R002', 'R003']);
+const LOGIN_RULES = new Set(['R001', 'R002', 'R003', 'R012']);
 
 export const takeoverSigns = (alerts) => alerts.some((a) => LOGIN_RULES.has(a.ruleId));
 
