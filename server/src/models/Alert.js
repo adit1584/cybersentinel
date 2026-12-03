@@ -11,6 +11,8 @@ const alertSchema = new mongoose.Schema(
     stage: { type: String, enum: STAGES, required: true },
     // Rule + entity; repeat hits close in time extend one alert instead of creating many.
     dedupeKey: { type: String, required: true },
+    // Set by the correlator, never by detection.
+    incidentId: { type: String, default: null },
     eventIds: [String],
     entities: { users: [String], ips: [String], hosts: [String], accounts: [String] },
     window: { start: Date, end: Date },
@@ -21,6 +23,7 @@ const alertSchema = new mongoose.Schema(
 );
 
 alertSchema.index({ 'window.end': -1 });
+alertSchema.index({ incidentId: 1 });
 alertSchema.index({ dedupeKey: 1, 'window.end': -1 });
 
 export const Alert = mongoose.model('Alert', alertSchema);

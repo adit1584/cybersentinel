@@ -1,0 +1,12 @@
+{
+  "weights": {
+    "stageCoverage": 0.35,
+    "assetCriticality": 0.25,
+    "indicatorMatch": 0.25,
+    "velocity": 0.15
+  },
+  "stagesForFullCoverage": 6,
+  "velocityMultiple": 10,
+  "minBaselinePerMinute": 1,
+  "bands": { "Medium": 30, "High": 60, "Critical": 80 }
+}

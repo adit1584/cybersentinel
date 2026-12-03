@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectionCounts, detectionScores, sumCounts } from './metrics.js';
+import { correlationScores, detectionCounts, detectionScores, sumCounts } from './metrics.js';
 
 const truth = { malicious_event_ids: ['e1', 'e2'], benign_decoys: ['e3'] };
 const events = ['e1', 'e2', 'e3', 'e4'];
@@ -38,5 +38,51 @@ describe('detection metrics', () => {
       detectionCounts(truth, events, ['e1', 'e2']),
     ]);
     expect(detectionScores(total).recall).toBe(0.75);
+  });
+});
+
+describe('correlation metrics', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+
+  it('scores a perfect grouping as 1', () => {
+    const groups = [
+      ['a', 'b'],
+      ['c', 'd'],
+    ];
+    expect(correlationScores(ids, groups, groups)).toMatchObject({ f1: 1, ari: 1 });
+  });
+
+  it('penalises merging two attacks into one', () => {
+    const out = correlationScores(
+      ids,
+      [
+        ['a', 'b'],
+        ['c', 'd'],
+      ],
+      [['a', 'b', 'c', 'd']],
+    );
+    expect(out.recall).toBe(1);
+    expect(out.precision).toBeCloseTo(2 / 6);
+    expect(out.ari).toBeLessThan(0.5);
+  });
+
+  it('matches a hand-computed ARI', () => {
+    // truth {a,b,c}{d,e}; predicted {a,b}{c,d,e}: together 2, truth 4, predicted 4, of 10 pairs.
+    const out = correlationScores(
+      ids,
+      [
+        ['a', 'b', 'c'],
+        ['d', 'e'],
+      ],
+      [
+        ['a', 'b'],
+        ['c', 'd', 'e'],
+      ],
+    );
+    expect(out.ari).toBeCloseTo((2 - 1.6) / (4 - 1.6));
+  });
+
+  it('reports null when there is nothing to group', () => {
+    expect(correlationScores(ids, [], [])).toMatchObject({ precision: null, ari: null });
   });
 });

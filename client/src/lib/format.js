@@ -8,3 +8,7 @@ export function severityBand(severity) {
 }
 
 export const when = (value) => (value ? new Date(value).toLocaleString() : 'never');
+
+const BAND_FLOOR = { Low: 1, Medium: 30, High: 60, Critical: 80 };
+export const bandClass = (band) => severityBand(BAND_FLOOR[band])?.className ?? 'bg-slate-800';
+export const words = (value) => String(value).replaceAll('_', ' ');

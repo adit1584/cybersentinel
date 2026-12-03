@@ -1,8 +1,9 @@
 // The single path every event takes (spec §8):
-// validate -> redact -> dedupe -> enrich -> save -> detect -> learn baseline -> publish
+// validate -> redact -> dedupe -> enrich -> save -> detect -> learn baseline -> correlate -> publish
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import defaultConfig from '../config/detection.json' with { type: 'json' };
+import { Correlator } from '../correlation/correlator.js';
 import { DetectionEngine, retentionMs } from '../detection/engine.js';
 import { Alert } from '../models/Alert.js';
 import { Connector } from '../models/Connector.js';
@@ -46,6 +47,7 @@ export class Ingestor {
   constructor({ config = defaultConfig } = {}) {
     this.config = config;
     this.engine = new DetectionEngine(config);
+    this.correlator = new Correlator({ detection: config });
     this.bus = new EventEmitter().setMaxListeners(0);
   }
 
@@ -81,6 +83,7 @@ export class Ingestor {
       duplicates: valid.length - fresh.length,
       invalid,
       alerts: [],
+      incidents: [],
     };
     if (fresh.length === 0) return result;
 
@@ -90,10 +93,12 @@ export class Ingestor {
     await Event.insertMany(fresh, { ordered: false, throwOnValidationError: true });
 
     result.alerts = await this.#detect(fresh);
+    result.incidents = await this.correlator.process(result.alerts.map((a) => a.alertId));
     await this.#touchConnectors(fresh, ingestedAt);
 
     this.bus.emit('events', fresh);
     if (result.alerts.length) this.bus.emit('alerts', result.alerts);
+    if (result.incidents.length) this.bus.emit('incidents', result.incidents);
     return result;
   }
 
@@ -156,13 +161,16 @@ export class Ingestor {
     if (alerts.size) {
       await Alert.bulkWrite(
         // createdAt is set once by the schema default; alerts restored from disk carry their own.
-        [...alerts.values()].map(({ createdAt: _createdAt, ...fields }) => ({
-          updateOne: {
-            filter: { alertId: fields.alertId },
-            update: { $set: fields },
-            upsert: true,
-          },
-        })),
+        // incidentId belongs to the correlator; a restored alert must not overwrite it.
+        [...alerts.values()].map(
+          ({ createdAt: _createdAt, incidentId: _incidentId, ...fields }) => ({
+            updateOne: {
+              filter: { alertId: fields.alertId },
+              update: { $set: fields },
+              upsert: true,
+            },
+          }),
+        ),
       );
     }
     if (baselines.size) {

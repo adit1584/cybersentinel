@@ -24,6 +24,8 @@ export function streamRouter(ingestor) {
     const onAlerts = (alerts) => send('alerts', alerts.slice(-MAX_PER_MESSAGE));
     ingestor.bus.on('events', onEvents);
     ingestor.bus.on('alerts', onAlerts);
+    const onIncidents = (ids) => send('incidents', ids);
+    ingestor.bus.on('incidents', onIncidents);
 
     const heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
     // The stream must not outlive the session that opened it.
@@ -37,6 +39,7 @@ export function streamRouter(ingestor) {
       clearTimeout(expiry);
       ingestor.bus.off('events', onEvents);
       ingestor.bus.off('alerts', onAlerts);
+      ingestor.bus.off('incidents', onIncidents);
     });
   });
 

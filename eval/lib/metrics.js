@@ -41,3 +41,64 @@ export function sumCounts(list) {
   }
   return total;
 }
+
+const pairs = (n) => (n * (n - 1)) / 2;
+
+/**
+ * Pairwise precision/recall/F1 and the Adjusted Rand Index for event grouping.
+ * An event in no group counts as a group of its own, on both sides.
+ */
+export function correlationScores(eventIds, truthGroups, predictedGroups) {
+  const labeller = (groups) => {
+    const label = new Map();
+    groups.forEach((group, i) => group.forEach((id) => label.set(id, `g${i}`)));
+    return (id) => label.get(id) ?? `solo:${id}`;
+  };
+  const truth = labeller(truthGroups);
+  const predicted = labeller(predictedGroups);
+  const tally = (keyOf) => {
+    const counts = new Map();
+    for (const id of eventIds) counts.set(keyOf(id), (counts.get(keyOf(id)) ?? 0) + 1);
+    return [...counts.values()].reduce((sum, n) => sum + pairs(n), 0);
+  };
+
+  const together = tally((id) => `${truth(id)}|${predicted(id)}`);
+  const inTruth = tally(truth);
+  const inPredicted = tally(predicted);
+  const precision = ratio(together, inPredicted);
+  const recall = ratio(together, inTruth);
+  const expected = ratio(inTruth * inPredicted, pairs(eventIds.length)) ?? 0;
+  const maximum = (inTruth + inPredicted) / 2;
+
+  return {
+    truePairs: together,
+    truthPairs: inTruth,
+    predictedPairs: inPredicted,
+    precision,
+    recall,
+    f1:
+      precision === null || recall === null
+        ? null
+        : ratio(2 * precision * recall, precision + recall),
+    ari: maximum === expected ? null : (together - expected) / (maximum - expected),
+  };
+}
+
+/** Stage coverage and band accuracy over the incidents that contain a truly malicious event. */
+export function incidentScores(truth, incidents) {
+  const malicious = new Set(truth.malicious_event_ids);
+  const real = incidents.filter((i) => i.eventIds.some((id) => malicious.has(id)));
+  const found = new Set(real.flatMap((i) => i.stages));
+  const top = [...real].sort((a, b) => b.riskScore - a.riskScore)[0];
+  return {
+    stageCoverage: ratio(
+      truth.expected_stages.filter((s) => found.has(s)).length,
+      truth.expected_stages.length,
+    ),
+    predictedBand: top?.riskBand ?? null,
+    expectedBand: truth.expected_band,
+    bandCorrect: truth.expected_band === null ? null : top?.riskBand === truth.expected_band,
+    incidents: incidents.length,
+    incidentsWithoutAttack: incidents.length - real.length,
+  };
+}

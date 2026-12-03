@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Connectors from './pages/Connectors.jsx';
+import Incidents from './pages/Incidents.jsx';
 import LiveEvents from './pages/LiveEvents.jsx';
 import Login from './pages/Login.jsx';
-import Placeholder from './pages/Placeholder.jsx';
 
 export default function App() {
   return (
@@ -12,7 +12,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/live" element={<LiveEvents />} />
         <Route path="/connectors" element={<Connectors />} />
-        <Route path="/incidents" element={<Placeholder title="Incidents" />} />
+        <Route path="/incidents" element={<Incidents />} />
       </Route>
       <Route path="*" element={<Navigate to="/live" replace />} />
     </Routes>

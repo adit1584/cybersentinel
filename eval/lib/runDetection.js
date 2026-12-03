@@ -8,10 +8,11 @@ import {
 } from '../../server/src/config/db.js';
 import { Alert } from '../../server/src/models/Alert.js';
 import { Event } from '../../server/src/models/Event.js';
+import { Incident } from '../../server/src/models/Incident.js';
 import { Ingestor } from '../../server/src/pipeline/ingest.js';
 import { toNormalized } from '../../server/src/scenarios/loader.js';
 
-export const ENGINE = 'rules R001-R008 via the ingest pipeline';
+export const ENGINE = 'rules R001-R008 + correlation via the ingest pipeline';
 
 // The name is fixed on purpose: this database is dropped before every scenario.
 const host = process.env.EVAL_MONGODB_HOST ?? 'mongodb://127.0.0.1:27017';
@@ -50,7 +51,17 @@ export async function runDetection(scenario, { batchSize = Infinity, db = 'eval'
     }))
     .sort((a, b) => `${a.ruleId}${a.eventIds}`.localeCompare(`${b.ruleId}${b.eventIds}`));
 
-  return { alerts, flagged: [...new Set(alerts.flatMap((a) => a.eventIds))].sort() };
+  const incidents = (await Incident.find().lean())
+    .map((i) => ({
+      eventIds: i.eventIds.map((id) => idOf.get(id)).sort(),
+      stages: [...i.stages].sort(),
+      riskScore: i.riskScore,
+      riskBand: i.riskBand,
+      eligible: i.eligible,
+    }))
+    .sort((a, b) => String(a.eventIds).localeCompare(String(b.eventIds)));
+
+  return { alerts, incidents, flagged: [...new Set(alerts.flatMap((a) => a.eventIds))].sort() };
 }
 
 export async function closeDetection() {

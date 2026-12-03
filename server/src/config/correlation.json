@@ -1,0 +1,11 @@
+{
+  "windowMinutes": 60,
+  "maxSpanHours": 24,
+  "openSeverity": 40,
+  "investigate": { "minAlerts": 2, "minStages": 2, "severity": 80 },
+  "weak": {
+    "botAccounts": ["github-actions[bot]", "dependabot[bot]"],
+    "sharedIpUsers": 5,
+    "allowListIps": []
+  }
+}

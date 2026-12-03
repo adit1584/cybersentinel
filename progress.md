@@ -4,7 +4,7 @@ Source of truth for the build: `CYBERSENTINEL_SPEC_v2.md` (supersedes `CYBERSENT
 Update this file after EVERY completed task. Any new agent: read the v2 spec, then this file, then continue from "Next up".
 
 ## Current status
-- Phase: 2 built and tested; ONE exit check open (a real delivery from GitHub). Phase 3 not started.
+- Phase: 3 complete; Phase 4 in progress. Phase 2 real-GitHub check DEFERRED by the owner (2026-12-03).
 - Tier: 1 (do not start Tier 2/3 until Tier 1 Definition of Done, spec §22)
 - Last updated by: Claude Code
 - Last updated at: 2026-12-03
@@ -60,10 +60,17 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - Tests: 58 passing. Lint and client build clean.
 
 ## Phase 3 — Correlation + Scoring
-- [ ] Correlator (strong/weak keys, 60-min window, 24 h span cap, merge) + kill chain + attack graph
-- [ ] Risk (max-plus) + confidence modules with worked-example tests
-- [ ] Incident model + trigger + Incidents page
-- [ ] Exit: correlation F1/ARI recorded; bot-account no-snowball test passes
+- [x] Correlator (strong/weak keys, 60-min window, 24 h span cap, merge) + kill chain + attack graph
+- [x] Risk (max-plus) + confidence modules with worked-example tests
+- [x] Incident model + trigger + Incidents page
+- [x] Exit: correlation F1/ARI recorded; bot-account no-snowball test passes
+
+
+### Phase 3 measured results (2026-12-03, dev split, same-author scenarios)
+- Grouping: pairwise precision 99.6 %, recall 96.7 %, F1 98.1 %, mean ARI 0.640 (d03 scores 0: it has no attack).
+- Stage coverage 93.3 %; risk band matched on 3/3 attack scenarios.
+- 3 incidents contain no attack: planned admin work (2, d03) and a bot token (1, d05). These are rule false positives carried forward.
+- d02 grouping recall is low because the two events needing R009 (Tier 2) are not flagged.
 
 ## Phase 4 — Agents + RAG
 - [ ] llmClient (limiter, retry, JSON, logging, dev cache off in EVAL_MODE)
@@ -110,6 +117,8 @@ Update this file after EVERY completed task. Any new agent: read the v2 spec, th
 - R007's "5× baseline" branch also needs ≥ 5 MB and ≥ 5 samples (config/detection.json).
 - Each detection window keeps at most 1,000 events per entity.
 - Timestamps more than 10 minutes in the future are rejected.
+- Risk velocity compares against max(user baseline, 1 event/min); without a floor any activity saturated it (config/risk.json).
+- A target account and a username share one key namespace, so a newly created account links to its later activity.
 - Synthetic stream offers dev scenarios only, so held-out test scenarios are never seen while building.
 
 ## Known issues / blockers
