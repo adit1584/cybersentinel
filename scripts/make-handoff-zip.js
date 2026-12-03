@@ -19,7 +19,12 @@ const secrets = existsSync(join(root, '.env'))
   ? readFileSync(join(root, '.env'), 'utf8')
       .split(/\r?\n/)
       .filter((l) => /^(GROQ_API_KEY|JWT_SECRET|ENCRYPTION_KEY)=/.test(l))
-      .map((l) => l.slice(l.indexOf('=') + 1).split('#')[0].trim())
+      .map((l) =>
+        l
+          .slice(l.indexOf('=') + 1)
+          .split('#')[0]
+          .trim(),
+      )
       .filter((v) => v.length > 8)
   : [];
 const history = run('git', ['log', '-p', '--all']);
