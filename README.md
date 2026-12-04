@@ -51,16 +51,16 @@ incident. `node samples/make-demo-log.mjs` rewrites it with current timestamps.
 ## Screenshots
 
 **Overview:** the last 24 hours at a glance, with one-click shortcuts.
-![Overview](docs/screenshots/overview.png)
+![Overview](docs/screenshots/overview-v2.png)
 
 **Incident:** risk and confidence, the rules that fired, and the attack as a graph and timeline.
-![Incident](docs/screenshots/incident.png)
+![Incident](docs/screenshots/incident-v2.png)
 
 **Live events:** every event as it arrives, sortable and filterable, with alerts alongside.
-![Live events](docs/screenshots/live-events.png)
+![Live events](docs/screenshots/live-events-v2.png)
 
 **Data:** drop a CSV or JSON log; columns are matched automatically before import.
-![Data](docs/screenshots/data.png)
+![Data](docs/screenshots/data-v2.png)
 
 ## Architecture
 
