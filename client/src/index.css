@@ -126,7 +126,7 @@ code,
 }
 
 /* One visible keyboard focus style for every control. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
   outline: 2px solid var(--color-cyan-400);
   outline-offset: 2px;
   border-radius: 0.375rem;

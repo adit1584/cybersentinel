@@ -42,12 +42,25 @@ Runbook search runs locally; the first start downloads a ~23 MB embedding model 
 Treat findings and proposed actions as suggestions to check: the checking agent is itself a model and
 has passed a false claim before.
 
+### Try it with the demo log
+
+`samples/demo-attack.csv` is a made-up account takeover (37 events, fictional people, documentation
+IP ranges). Drop it on the **Data** page and import it: it fires 8 rules and opens one Critical
+incident. `node samples/make-demo-log.mjs` rewrites it with current timestamps.
+
 ## Screenshots
 
+**Overview:** the last 24 hours at a glance, with one-click shortcuts.
 ![Overview](docs/screenshots/overview.png)
-![Live events](docs/screenshots/live-events.png)
+
+**Incident:** risk and confidence, the rules that fired, and the attack as a graph and timeline.
 ![Incident](docs/screenshots/incident.png)
-![Connectors](docs/screenshots/connectors.png)
+
+**Live events:** every event as it arrives, sortable and filterable, with alerts alongside.
+![Live events](docs/screenshots/live-events.png)
+
+**Data:** drop a CSV or JSON log; columns are matched automatically before import.
+![Data](docs/screenshots/data.png)
 
 ## Architecture
 
