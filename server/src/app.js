@@ -25,6 +25,7 @@ import { webhookRouter } from './routes/webhooks.js';
 export function createApp({
   services = createServices(),
   synthetic = new SyntheticStream(services.ingestor),
+  allowSignup = env.ALLOW_SIGNUP,
 } = {}) {
   const { ingestor, knowledge, runner } = services;
   const app = express();
@@ -51,7 +52,7 @@ export function createApp({
     }),
   );
   app.use('/api', requireCsrfHeader);
-  app.use('/api/auth', authRouter());
+  app.use('/api/auth', authRouter({ allowSignup }));
   app.use('/api/connectors', requireAuth, connectorRouter(ingestor));
   app.use('/api/synthetic', requireAuth, syntheticRouter(synthetic, ingestor));
   app.use('/api/reports', requireAuth, reportRouter());

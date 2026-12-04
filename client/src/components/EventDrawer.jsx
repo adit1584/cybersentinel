@@ -18,10 +18,15 @@ export default function EventDrawer({ eventId, onClose }) {
 
   const { event, alerts } = detail.data ?? {};
   return (
-    <aside className="fixed inset-y-0 right-0 z-10 w-full max-w-xl overflow-y-auto border-l border-slate-800 bg-slate-900 p-4 shadow-2xl">
+    <aside className="drawer fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l border-slate-700/60 bg-slate-900/95 p-5 shadow-[-24px_0_48px_-16px_oklch(0.45_0.06_55/0.25)] backdrop-blur-xl">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-semibold">Event</h2>
-        <Button onClick={onClose}>Close</Button>
+        <h2 className="text-lg font-semibold tracking-tight text-slate-50">Event</h2>
+        <Button variant="ghost" onClick={onClose}>
+          Close{' '}
+          <kbd className="ml-1 rounded border border-slate-700 px-1 font-mono text-[0.625rem] text-slate-500">
+            Esc
+          </kbd>
+        </Button>
       </div>
       {detail.isPending && <p className="text-slate-400">Loading…</p>}
       <ErrorNote error={detail.error} />
@@ -44,7 +49,7 @@ export default function EventDrawer({ eventId, onClose }) {
             </ul>
           )}
           {/* Rendered as text: event content comes from outside and is never treated as markup. */}
-          <pre className="overflow-x-auto rounded bg-slate-950 p-3 text-xs">
+          <pre className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/80 p-3 font-mono text-xs leading-relaxed text-slate-300">
             {JSON.stringify(event, null, 2)}
           </pre>
         </>

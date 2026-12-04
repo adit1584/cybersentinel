@@ -121,6 +121,58 @@ Single runs on two dev scenarios. These are observations, NOT evaluation results
 - NOT verified on final code: a real-model A2 run (stopped by low memory) and a clean install from the zip.
 - "< 15 minutes setup" and "demo 3 times in a row" have NOT been checked by a person.
 
+### Re-check on the owner's machine (2026-12-04)
+- Installed Git (was missing; `npm run eval` needs it). Docker Desktop started; `npm run db:up` healthy.
+- HANDOFF §3.1: lint clean; `npm test` 139/139 passed (no K1 crash this run); build OK; 10 dev scenarios valid;
+  `npm run eval -- --split dev` reproduces precision 91.3 %, recall 98.8 %, FPR 3.5 %, pairwise F1 99.8 %.
+- `npm run dev`: health ok with DB connected; API refuses unauthenticated calls (401).
+
+### UI redesign, pass 1 (2026-12-04)
+- Theme tokens in `client/src/index.css`: Tailwind's slate scale retuned to one cool graphite family and cyan/sky
+  merged into a single desaturated teal accent, so every page changed without per-page edits. Geist and Geist Mono
+  are self-hosted (`@fontsource-variable/*`, no external requests). Faint ambient gradient and grain, a single
+  focus-visible ring, skeleton/rise/pulse animations, reduced-motion support.
+- `ui.jsx`: square severity badges with a dot and mono score (Low no longer uses the accent colour), button hover,
+  press and disabled states, ghost variant, `Skeleton`, `PageLoading`, `EmptyState`, `Eyebrow`, `BrandMark`.
+- `Layout.jsx`: sticky blurred header, brand mark, underline for the current page, skip link, 1440 px max width,
+  nav on its own scrolling row on phones, clearer "cannot reach the API" state, page fade-in.
+- Overview: page heading, mono figures, highlighted Critical tile, gridded hour chart, skeleton loading.
+- Login: brand, clearer copy, grid backdrop. Favicon and description meta added.
+- Not yet restyled page by page: Live Events, Incidents, Incident Detail tabs, Response, Reports, Connectors
+  (they already pick up the new tokens, fonts, buttons and badges).
+
+### UI redesign, pass 2 and sign-up (2026-12-04)
+- Owner's decisions: opt-in open sign-up; "command center" visual direction.
+- `ALLOW_SIGNUP` (default false). On: `/api/auth/register` lets anyone create an analyst account and signs
+  them in; asking for admin is refused. `/api/auth/status` also returns `signupOpen`. Tests in
+  `server/test/signup.test.js`; 142 tests pass.
+- New `/signup` page (first-admin setup, open sign-up, or an "invite-only" explanation when off) with
+  client-side validation, a strength meter and show/hide password. Login and sign-up share a split-screen
+  layout with an animated attack-path network.
+- Restyled Live Events, Incidents, Incident Detail (risk and confidence dials, rule list, sticky tabs,
+  timeline rail, themed graph), Response (segmented filter, action cards), Reports, Connectors (grouped
+  sections) and both drawers (above the sticky header, Esc closes the evidence drawer too).
+- Live Events source filter now includes `webhook`.
+
+### Warm light theme (2026-12-04, owner's request: light, warm, not white)
+- `client/src/index.css` re-maps Tailwind's scales instead of editing every class: slate is REVERSED and
+  warm (slate-950 = sand page, slate-900 = ivory card, slate-50 = espresso ink); cyan/sky are a deep
+  pine-green accent with low numbers as the dark text shades; status colours darkened for text on light.
+  The comment at the top of that file explains the mapping; read it before adding colour classes.
+- Simpler navigation (owner's request): nav is Overview, Live Events, Incidents, Response, Reports,
+  Sources, Upload, plus Admin for admins only (the header Upload button was removed at the owner's request). Header (owner's request): logo alone at the top left, the menu as a floating rounded bar centred on the page, and the account (initial + Sign out) in its own rounded box at the top right. Below lg the menu drops to a second row; sticky offsets below it are top-32, lg:top-16.
+  New `/upload` page (drag and drop, detects logs vs runbooks by extension, checks type and 10 MB
+  limit in the browser, matches columns automatically with an "Adjust" option, results with next
+  steps, sample CSV download, runbook list). New `/admin` page (people with role cards, thresholds);
+  analysts who open it are sent to the overview (the server already refuses their admin calls).
+  `/connectors` is now `/sources` (old links redirect) and only holds the demo stream and GitHub.
+  Overview has role-aware quick actions. UploadCard and RunbookCard were replaced and removed.
+- New logo: an "S" of two linked scan arcs on a pine tile, from a watch node to a coral "caught
+  threat" dot. `BrandMark` and `Logo` (mark + "Cyber" semibold / "Sentinel" regular) in `ui.jsx`;
+  the same artwork is in `client/public/favicon.svg`.
+- Hard-coded colours (auth illustration, graph nodes, drawer and button shadows, favicon, theme-color)
+  updated to match. Cards are solid ivory, not translucent.
+
 ## Acceptance checklist (spec §18)
 - [ ] All items ticked
 
@@ -174,3 +226,20 @@ Single runs on two dev scenarios. These are observations, NOT evaluation results
 
 ## Next up
 Follow HANDOFF.md: manual testing (section 3), then freeze, test scenarios and the evaluation (section 4).
+
+## Page clean-up
+
+- Sources and Upload merged into one **Data** page (`client/src/pages/Data.jsx`): upload and runbooks on top, demo stream and GitHub below. `/sources`, `/upload` and `/connectors` redirect to `/data`. Menu: Overview, Live Events, Incidents, Response, Reports, Data, Admin (admins only). The other pages are all required by the spec and were kept.
+
+
+## UI audit fixes (UI UX Pro Max checklist + unslop detector)
+
+- Hand cursor on all clickable controls (Tailwind v4 had reset buttons to the arrow).
+- Contrast: slate-500 darkened to oklch 0.5 (about 5.2:1 on the page); text that used slate-600 (about 2.4:1) now uses slate-500.
+- Detection thresholds: plain-language rule and field names with units and ranges, loading/empty states, "was N" markers, Undo, range check, saved note.
+- Sortable columns (`SortTh` + `lib/sort.js`) on Incidents and Live Events; search box on Incidents.
+- `ConfirmButton` (in-place confirm, Escape cancels) replaces `window.confirm` for Reset demo data and Delete connector.
+- Motion: page fade 220 ms; no `transition-all` (listed properties only).
+- Phone menu shows a right-edge fade while more items are off screen; the header has a soft fade so content no longer shows through the floating logo.
+- Focus moves to `<main>` after each page change, for keyboard and screen-reader users.
+- Detector items deliberately not changed: palette class names (the theme re-maps them), logo SVG colours, intentional arbitrary sizes, the 700 ms risk dial.

@@ -6,7 +6,7 @@ export default [
   { ignores: ['**/dist/**', '**/node_modules/**', 'eval/results/**', '.models/**'] },
   js.configs.recommended,
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
     rules: {
       'no-unused-vars': [

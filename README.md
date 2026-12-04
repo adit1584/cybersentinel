@@ -26,7 +26,9 @@ npm run db:up    # local MongoDB with vector search
 npm run dev      # API on :5000, UI on http://localhost:5173
 ```
 
-The first account becomes the admin. After that only an admin can add users.
+The first account becomes the admin. After that only an admin can add users, unless you set
+`ALLOW_SIGNUP=true` in `.env`: then anyone who can reach the app can sign up at `/signup`, always as
+an analyst.
 
 ### AI investigation
 

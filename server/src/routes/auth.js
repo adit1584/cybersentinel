@@ -30,7 +30,7 @@ const loginBody = z.strictObject({ email, password: z.string().min(1).max(200) }
 
 const publicUser = (u) => ({ id: String(u._id ?? u.id), email: u.email, role: u.role });
 
-export function authRouter() {
+export function authRouter({ allowSignup = false } = {}) {
   const router = Router();
   const limiter = rateLimit({
     windowMs: 15 * 60_000,
@@ -41,16 +41,24 @@ export function authRouter() {
   });
 
   router.get('/status', async (_req, res) => {
-    res.json({ needsSetup: (await User.countDocuments()) === 0 });
+    res.json({ needsSetup: (await User.countDocuments()) === 0, signupOpen: allowSignup });
   });
 
-  // The first account becomes the admin. After that only an admin can create accounts.
+  // The first account becomes the admin. After that only an admin can create accounts,
+  // unless open signup is on: then anyone may create an analyst account for themselves.
   router.post('/register', limiter, validate(registerBody), async (req, res) => {
     const first = (await User.countDocuments()) === 0;
+    let selfSignup = false;
     if (!first) {
       const actor = await sessionUser(req);
       if (actor?.role !== 'admin') {
-        throw new AppError(403, 'forbidden', 'Only an admin can create accounts');
+        if (!allowSignup) {
+          throw new AppError(403, 'forbidden', 'Only an admin can create accounts');
+        }
+        if (req.valid.body.role !== 'analyst') {
+          throw new AppError(403, 'forbidden', 'Only an admin can create admin accounts');
+        }
+        selfSignup = true;
       }
     }
     const { email: address, password, role } = req.valid.body;
@@ -65,7 +73,7 @@ export function authRouter() {
       if (err.code === 11000) throw new AppError(409, 'email_taken', 'That email is registered');
       throw err;
     }
-    if (first) setSession(res, user);
+    if (first || selfSignup) setSession(res, user);
     res.status(201).json({ user: publicUser(user) });
   });
 

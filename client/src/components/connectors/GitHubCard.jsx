@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
 import { when } from '../../lib/format.js';
-import { Button, Card, ErrorNote, inputClass } from '../ui.jsx';
+import { Button, Card, ConfirmButton, ErrorNote, inputClass } from '../ui.jsx';
 
 export default function GitHubCard({ connectors, isAdmin }) {
   const queryClient = useQueryClient();
@@ -49,7 +49,7 @@ export default function GitHubCard({ connectors, isAdmin }) {
               {c.webhookPath}
             </p>
             {isAdmin && (
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 <Button
                   disabled={c.status !== 'active' || c.type !== 'github'}
                   onClick={() =>
@@ -69,15 +69,13 @@ export default function GitHubCard({ connectors, isAdmin }) {
                 >
                   {c.status === 'active' ? 'Disable' : 'Enable'}
                 </Button>
-                <Button
-                  variant="danger"
-                  onClick={() =>
-                    window.confirm(`Delete connector "${c.name}"? Its events are kept.`) &&
-                    action.mutate({ path: `/connectors/${c.id}`, method: 'DELETE' })
-                  }
+                <ConfirmButton
+                  question={`Delete "${c.name}"? Its events are kept.`}
+                  confirmLabel="Delete"
+                  onConfirm={() => action.mutate({ path: `/connectors/${c.id}`, method: 'DELETE' })}
                 >
                   Delete
-                </Button>
+                </ConfirmButton>
               </div>
             )}
           </li>

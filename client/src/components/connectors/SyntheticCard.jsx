@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
 import { when } from '../../lib/format.js';
-import { Button, Card, ErrorNote, inputClass } from '../ui.jsx';
+import { Button, Card, ConfirmButton, ErrorNote, inputClass } from '../ui.jsx';
 
 export default function SyntheticCard({ stats, isAdmin }) {
   const queryClient = useQueryClient();
@@ -104,17 +104,14 @@ export default function SyntheticCard({ stats, isAdmin }) {
       <ErrorNote error={control.error ?? scenarios.error ?? reset.error} />
       {isAdmin && (
         <div className="mt-3 border-t border-slate-800 pt-3">
-          <Button
-            variant="danger"
+          <ConfirmButton
             disabled={reset.isPending}
-            onClick={() =>
-              window.confirm(
-                'Delete all synthetic events and the alerts, incidents and reports built from them?',
-              ) && reset.mutate()
-            }
+            question="Delete all demo events and the alerts, incidents and reports built from them?"
+            confirmLabel="Delete demo data"
+            onConfirm={() => reset.mutate()}
           >
             Reset demo data
-          </Button>
+          </ConfirmButton>
           {reset.data && (
             <p className="mt-1 text-xs text-slate-400">
               Removed {reset.data.events} events and {reset.data.incidents} incidents.

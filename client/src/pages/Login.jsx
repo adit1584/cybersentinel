@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api.js';
-import { Button, ErrorNote, inputClass } from '../components/ui.jsx';
+import { Button, ErrorNote } from '../components/ui.jsx';
+import AuthShell from '../components/auth/AuthShell.jsx';
+import { Field, PasswordInput, TextInput } from '../components/auth/fields.jsx';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -10,63 +12,77 @@ export default function Login() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: ['auth-status'], queryFn: () => api('/auth/status') });
-  const setup = status.data?.needsSetup;
 
   const submit = useMutation({
-    mutationFn: () =>
-      api(setup ? '/auth/register' : '/auth/login', {
-        method: 'POST',
-        body: { email, password },
-      }),
+    mutationFn: () => api('/auth/login', { method: 'POST', body: { email, password } }),
     onSuccess: () => {
       queryClient.clear();
-      navigate('/live');
+      navigate('/overview');
     },
   });
 
+  // No accounts yet: the first one is created on the sign-up page.
+  if (status.data?.needsSetup) return <Navigate to="/signup" replace />;
+
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <AuthShell>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-50">Welcome back</h1>
+      <p className="mt-1.5 text-sm text-slate-400">Sign in to your security console.</p>
+
       <form
-        className="flex w-full max-w-sm flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900 p-6"
+        className="mt-8 flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           submit.mutate();
         }}
       >
-        <h1 className="text-xl font-semibold text-cyan-400">CyberSentinel</h1>
-        <p className="text-sm text-slate-400">
-          {setup
-            ? 'Create the first account. It will be the administrator.'
-            : 'Sign in to continue.'}
-        </p>
-        <label className="flex flex-col gap-1 text-sm">
-          Email
-          <input
-            className={inputClass}
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Password
-          <input
-            className={inputClass}
-            type="password"
-            autoComplete={setup ? 'new-password' : 'current-password'}
-            minLength={setup ? 10 : 1}
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        <Button type="submit" variant="primary" disabled={submit.isPending || status.isPending}>
-          {setup ? 'Create admin account' : 'Sign in'}
+        <Field label="Email">
+          {(id, d) => (
+            <TextInput
+              id={id}
+              describedBy={d}
+              type="email"
+              autoComplete="username"
+              placeholder="you@company.com"
+              required
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Password">
+          {(id, d) => (
+            <PasswordInput
+              id={id}
+              describedBy={d}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
+        </Field>
+        <Button
+          type="submit"
+          variant="primary"
+          className="h-10"
+          disabled={submit.isPending || status.isPending}
+        >
+          {submit.isPending ? 'Signing in…' : 'Sign in'}
         </Button>
         <ErrorNote error={submit.error ?? status.error} />
       </form>
-    </div>
+
+      <p className="mt-8 border-t border-slate-800/80 pt-6 text-sm text-slate-400">
+        New here?{' '}
+        <Link
+          to="/signup"
+          className="font-medium text-cyan-300 transition-colors hover:text-cyan-200"
+        >
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

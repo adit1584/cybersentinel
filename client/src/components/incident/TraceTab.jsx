@@ -29,7 +29,7 @@ export default function TraceTab({ investigation, live }) {
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {PIPELINE.map((stage, i) => (
           <div key={stage[0]} className="flex items-center gap-2">
-            {i > 0 && <span className="text-slate-600">→</span>}
+            {i > 0 && <span className="text-slate-500">→</span>}
             <div className="flex flex-col gap-1">
               {stage.map((agent) => (
                 <span key={agent} className={`rounded border px-2 py-1 ${STYLE[status(agent)]}`}>

@@ -15,13 +15,28 @@ export default function TimelineTab({ graph, timeline, truncated, onSelect }) {
           <p className="text-xs text-amber-300">Only part of this incident is drawn.</p>
         )}
       </div>
-      <ol className="max-h-[34rem] space-y-2 overflow-y-auto text-sm">
+      <ol className="relative max-h-[34rem] space-y-2 overflow-y-auto pr-1 pl-5 text-sm before:absolute before:top-2 before:bottom-2 before:left-[0.4375rem] before:w-px before:bg-slate-800">
         {timeline.map((g) => (
-          <li key={g.id} className="rounded border border-slate-800 p-2">
+          <li
+            key={g.id}
+            className="relative rounded-lg border border-slate-800/80 bg-slate-950/40 px-3 py-2 transition-colors hover:border-slate-700"
+          >
+            <span
+              aria-hidden
+              className={`absolute top-3.5 -left-[1.0625rem] size-2.5 rounded-full ring-4 ring-slate-950 ${
+                g.severity >= 80
+                  ? 'bg-red-400'
+                  : g.severity >= 60
+                    ? 'bg-orange-400'
+                    : g.severity >= 30
+                      ? 'bg-amber-300'
+                      : 'bg-slate-600'
+              }`}
+            />
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                className="text-left font-mono text-xs hover:underline"
+                className="text-left font-mono text-xs text-slate-100 hover:text-cyan-200"
                 onClick={() => onSelect(g.eventIds[0])}
               >
                 {words(g.action)}
